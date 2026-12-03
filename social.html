@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS - Social clips</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 20px;background:#fff;border-bottom:1px solid #e6dfd2}
+h1{font-size:18px;margin:0}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px;background:#fff}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button:disabled{opacity:.5}
+.note{font-size:12px;color:var(--muted)}
+#thumbs{display:flex;gap:6px;flex-wrap:wrap}#thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+video{width:100%;max-height:70vh;background:#000;border-radius:10px}
+.row{display:flex;gap:10px}.row>label{flex:1}
+</style></head><body>
+<header><h1>AI Creator OS &middot; <span id="sub">Social clips</span></h1><div class="note" id="priv">Runs in your browser. Nothing is uploaded.</div></header>
+<main>
+<div class="panel">
+ <label><span id="l_lang">Language</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+ <label><span id="l_photos">Photos (2 to 6)</span><input type="file" id="photos" accept="image/*" multiple></label>
+ <div id="thumbs"></div>
+ <label><span id="l_hook">Hook (first line)</span><input id="hook" value="لازم تشوف ده"></label>
+ <label><span id="l_caps">Captions, one per photo</span><textarea id="caps" rows="4">خشب طبيعي ١٠٠٪
+مقاس ١٢٠ في ٦٠
+شحن لكل المحافظات</textarea></label>
+ <label><span id="l_cta">Closing line</span><input id="cta" value="اطلب الآن"></label>
+ <div class="row"><label><span id="l_fmt">Format</span><select id="fmt"><option value="v">9:16 Reels / TikTok / Shorts</option><option value="s">1:1 Square</option></select></label>
+ <label><span id="l_sec">Seconds per photo</span><select id="sec"><option>2</option><option selected>3</option><option>4</option></select></label></div>
+ <button id="go" disabled>Make clip</button><span class="note" id="st"></span>
+</div>
+<div class="panel" id="outp" hidden><video id="vid" controls playsinline muted></video><a class="btn" id="dl" download>Download video</a></div>
+</main>
+<script>
+"use strict";
+const T={ar:{sub:"مقاطع السوشيال",priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",l_lang:"اللغة",l_photos:"الصور (٢ إلى ٦)",l_hook:"الجملة الأولى",l_caps:"تعليق لكل صورة، سطر لكل صورة",l_cta:"الجملة الأخيرة",l_fmt:"الشكل",l_sec:"ثواني لكل صورة",go:"اعمل الفيديو",need:"اختار صورتين على الأقل",rec:"جاري التسجيل... ",done:"الفيديو جاهز",dl:"تحميل الفيديو",nosup:"المتصفح لا يدعم تسجيل الفيديو"},
+ en:{sub:"Social clips",priv:"Runs in your browser. Nothing is uploaded.",l_lang:"Language",l_photos:"Photos (2 to 6)",l_hook:"Hook (first line)",l_caps:"Captions, one line per photo",l_cta:"Closing line",l_fmt:"Format",l_sec:"Seconds per photo",go:"Make clip",need:"Pick at least 2 photos",rec:"Recording... ",done:"Clip ready",dl:"Download video",nosup:"This browser cannot record video"}};
+const D={ar:{hook:"لازم تشوف ده",caps:"خشب طبيعي ١٠٠٪\nمقاس ١٢٠ في ٦٠\nشحن لكل المحافظات",cta:"اطلب الآن"},en:{hook:"You need to see this",caps:"Solid natural wood\nSize 120 x 60 cm\nNationwide delivery",cta:"Order now"}};
+const $=id=>document.getElementById(id);
+let imgs=[];
+function lang(){return $("lang").value}
+function applyLang(reset){const l=lang(),t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+ for(const k of ["sub","priv","l_lang","l_photos","l_hook","l_caps","l_cta","l_fmt","l_sec"])$(k).textContent=t[k];$("go").textContent=t.go;$("dl").textContent=t.dl;
+ if(reset){$("hook").value=D[l].hook;$("caps").value=D[l].caps;$("cta").value=D[l].cta}}
+const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
+$("lang").onchange=()=>applyLang(true);applyLang(q.get("lang")?true:false);
+$("photos").onchange=async e=>{imgs=[];$("thumbs").innerHTML="";
+ for(const f of [...e.target.files].slice(0,6)){const u=URL.createObjectURL(f);const i=new Image();await new Promise(r=>{i.onload=r;i.onerror=r;i.src=u});if(i.naturalWidth){imgs.push(i);const th=new Image();th.src=u;$("thumbs").appendChild(th)}}
+ $("go").disabled=imgs.length<2;$("st").textContent=imgs.length<2?T[lang()].need:""};
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function wrap(ctx,text,maxW){const words=text.split(/\s+/),lines=[];let cur="";for(const w of words){const t=cur?cur+" "+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+function drawText(ctx,W,H,text,size,y,a,ar,bar){if(!text||a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.font=`800 ${size}px "Noto Sans","Noto Sans Arabic",Arial,sans-serif`;ctx.direction=ar?"rtl":"ltr";ctx.textAlign="center";
+ const lines=wrap(ctx,text,W*.82),lh=size*1.3,h=lines.length*lh+size*.6;
+ if(bar){ctx.fillStyle="rgba(0,0,0,.55)";const r=24,x=W*.06,w=W*.88,yy=y-size*.3;ctx.beginPath();ctx.roundRect(x,yy,w,h,r);ctx.fill()}
+ ctx.fillStyle="#fff";ctx.textBaseline="top";lines.forEach((l,i)=>ctx.fillText(l,W/2,y+i*lh+size*.05));ctx.restore()}
+function cover(ctx,img,W,H,z,pan){const s=Math.max(W/img.naturalWidth,H/img.naturalHeight)*z,w=img.naturalWidth*s,h=img.naturalHeight*s;ctx.drawImage(img,(W-w)/2+pan*W*.03,(H-h)/2,w,h)}
+function frame(ctx,W,H,t,P){const {sec,hook,caps,cta,ar}=P,n=imgs.length,total=n*sec+sec;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+ const idx=Math.min(Math.floor(t/sec),n),lt=(t-idx*sec)/sec;
+ if(idx<n){const fade=idx>0?ease(lt/.12):1;
+  if(idx>0&&fade<1){const pi=idx-1;cover(ctx,imgs[pi],W,H,1.1,pi%2?1:-1)}
+  ctx.globalAlpha=fade;cover(ctx,imgs[idx],W,H,1+.1*lt,idx%2?-1:1);ctx.globalAlpha=1;
+  const g=ctx.createLinearGradient(0,H*.55,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.6)");ctx.fillStyle=g;ctx.fillRect(0,H*.55,W,H*.45);
+  if(idx===0)drawText(ctx,W,H,hook,W*.085,H*.1,ease(lt/.2)*(1-ease((lt-.8)/.2)),ar,true);
+  drawText(ctx,W,H,caps[idx]||"",W*.06,H*.74,ease((lt-.1)/.2),ar,true);
+ }else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#151823");g.addColorStop(1,"#222737");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const k=ease(lt/.3),sz=W*.1;ctx.save();ctx.globalAlpha=k;ctx.fillStyle="#e4572e";ctx.beginPath();ctx.roundRect(W*.12,H/2-sz*1.2,W*.76,sz*2.4,sz*1.2);ctx.fill();ctx.restore();
+  drawText(ctx,W,H,cta,sz*.9,H/2-sz*.55,k,ar,false)}}
+$("go").onclick=async()=>{const t=T[lang()];if(imgs.length<2||!window.MediaRecorder){$("st").textContent=imgs.length<2?t.need:t.nosup;return}
+ const fmt=$("fmt").value,W=1080,H=fmt==="v"?1920:1080,sec=+$("sec").value,n=imgs.length,total=(n+1)*sec;
+ const P={sec,hook:$("hook").value,caps:$("caps").value.split("\n").map(s=>s.trim()),cta:$("cta").value,ar:lang()==="ar"};
+ const c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d");
+ const mt=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+ const rec=new MediaRecorder(c.captureStream(30),mt?{mimeType:mt,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ const done=new Promise(r=>rec.onstop=r);$("go").disabled=true;
+ const tf=q.get("t");if(tf!==null){frame(ctx,W,H,+tf*total,P);$("go").disabled=false;window.__canvas=c;document.body.appendChild(c);c.style.cssText="width:100%;border-radius:10px";return}
+ frame(ctx,W,H,0,P);rec.start(250);const t0=performance.now();
+ await new Promise(res=>{const loop=()=>{const e=(performance.now()-t0)/1000;if(e>=total){res();return}frame(ctx,W,H,e,P);$("st").textContent=t.rec+Math.ceil(total-e)+"s";requestAnimationFrame(loop)};loop()});
+ frame(ctx,W,H,total-.01,P);await new Promise(r=>setTimeout(r,200));rec.stop();await done;
+ const blob=new Blob(chunks,{type:rec.mimeType||mt||"video/webm"}),ext=blob.type.startsWith("video/mp4")?"mp4":"webm";
+ if($("dl").dataset.u)URL.revokeObjectURL($("dl").dataset.u);const u=URL.createObjectURL(blob);$("dl").dataset.u=u;$("dl").href=u;$("dl").download="social-clip."+ext;$("vid").src=u;$("outp").hidden=false;
+ $("st").textContent=t.done+" \u2066("+(blob.size/1048576).toFixed(1)+" MB, "+ext+")\u2069";window.__clip={size:blob.size,ext,secs:total};$("go").disabled=false};
+</script></body></html>
