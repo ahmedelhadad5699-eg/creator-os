@@ -19,18 +19,18 @@ h3{margin:0;font-size:15px}.post{white-space:pre-wrap;background:#faf7f1;border-
  <label><span id="l_feat">Features, one per line</span><textarea id="feat" rows="4"></textarea></label>
  <label><span id="l_price">Price (EGP)</span><input id="price" value="4500" inputmode="numeric"></label>
  <label><span id="l_cta">Call to action</span><input id="cta"></label>
- <button id="go">Write posts</button><span class="note" id="priv"></span>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="go">Write posts</button><button id="ai" style="background:#2f6f4f">AI write</button></div><span class="note" id="priv"></span><span class="note" id="msg"></span>
 </div>
 <div id="out" style="display:flex;flex-direction:column;gap:14px"></div>
 </main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const T={ar:{l_lang:"اللغة",l_name:"اسم المنتج",l_feat:"المميزات، سطر لكل ميزة",l_price:"السعر (جنيه)",l_cta:"دعوة للشراء",go:"اكتب البوستات",copy:"نسخ",copied:"تم النسخ",cur:"جنيه",priv:"يعمل في متصفحك. لا يتم رفع أي شيء."},en:{l_lang:"Language",l_name:"Product name",l_feat:"Features, one per line",l_price:"Price (EGP)",l_cta:"Call to action",go:"Write posts",copy:"Copy",copied:"Copied",cur:"EGP",priv:"Runs in your browser. Nothing is uploaded."}};
+const T={ar:{l_lang:"اللغة",l_name:"اسم المنتج",l_feat:"المميزات، سطر لكل ميزة",l_price:"السعر (جنيه)",l_cta:"دعوة للشراء",go:"اكتب البوستات",copy:"نسخ",copied:"تم النسخ",cur:"جنيه",priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",ai:"اكتب بالذكاء الاصطناعي",ai_busy:"جاري الكتابة…",ai_fail:"الذكاء الاصطناعي غير متاح الآن، استخدمنا القوالب.",script:"سكربت ٢٠ ثانية"},en:{l_lang:"Language",l_name:"Product name",l_feat:"Features, one per line",l_price:"Price (EGP)",l_cta:"Call to action",go:"Write posts",copy:"Copy",copied:"Copied",cur:"EGP",priv:"Runs in your browser. Nothing is uploaded.",ai:"AI write",ai_busy:"Writing…",ai_fail:"AI is unavailable right now, used the templates.",script:"20-second script"}};
 const D={ar:{name:"سرير أطفال خشب طبيعي",feat:"خشب طبيعي مقاوم للخدش\nمقاس ١٢٠ في ٦٠ سم\nشحن لكل المحافظات\nضمان على الصناعة",cta:"اطلب الآن في الرسائل"},en:{name:"Solid wood baby crib",feat:"Solid natural wood\nSize 120 x 60 cm\nNationwide delivery\nWorkmanship warranty",cta:"Order now by message"}};
 const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
 const lg=()=>$("lang").value;
-function apply(r){const l=lg(),t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";for(const k of["l_lang","l_name","l_feat","l_price","l_cta","priv"])$(k).textContent=t[k];$("go").textContent=t.go;if(r){$("name").value=D[l].name;$("feat").value=D[l].feat;$("cta").value=D[l].cta}}
+function apply(r){const l=lg(),t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";for(const k of["l_lang","l_name","l_feat","l_price","l_cta","priv"])$(k).textContent=t[k];$("go").textContent=t.go;$("ai").textContent=t.ai;$("msg").textContent="";if(r){$("name").value=D[l].name;$("feat").value=D[l].feat;$("cta").value=D[l].cta}}
 $("lang").onchange=()=>apply(true);apply(true);
 const tag=(s)=>"#"+s.replace(/[^\p{L}\p{N}]+/gu,"");
 function posts(){const l=lg(),t=T[l],n=$("name").value.trim(),f=$("feat").value.split("\n").map(s=>s.trim()).filter(Boolean),p=$("price").value.trim()+" "+t.cur,c=$("cta").value.trim();
@@ -40,5 +40,16 @@ function posts(){const l=lg(),t=T[l],n=$("name").value.trim(),f=$("feat").value.
  const ig=n+" 🤍\n"+f.slice(0,3).map(x=>"• "+x).join("\n")+"\n"+p+"\n"+c+"\n.\n.\n"+tags.join(" ");
  const tk=(l==="ar"?"استنى! ":"Wait! ")+n+" 👀 "+f.slice(0,2).join(" + ")+" | "+p+" | "+c+" "+tags.slice(0,5).join(" ");
  return [["Facebook",fb],["Instagram",ig],["TikTok",tk]]}
-$("go").onclick=()=>{const t=T[lg()];$("out").innerHTML="";for(const [n,s] of posts()){const p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const d=document.createElement("div");d.className="post";d.textContent=s;const b=document.createElement("button");b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(s)}catch(e){const r=document.createRange();r.selectNodeContents(d);const z=getSelection();z.removeAllRanges();z.addRange(r);document.execCommand("copy")}b.textContent=t.copied};p.append(h,d,b);$("out").appendChild(p)}};
+function render(items){const t=T[lg()];$("out").innerHTML="";for(const [n,s] of items){const p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const d=document.createElement("div");d.className="post";d.textContent=s;const b=document.createElement("button");b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(s)}catch(e){const r=document.createRange();r.selectNodeContents(d);const z=getSelection();z.removeAllRanges();z.addRange(r);document.execCommand("copy")}b.textContent=t.copied};p.append(h,d,b);$("out").appendChild(p)}}
+$("go").onclick=()=>{$("msg").textContent="";render(posts())};
+const AI="https://chnmliptuefemqfkdvsc.supabase.co/functions/v1/captions";
+$("ai").onclick=async()=>{const t=T[lg()],btn=$("ai"),old=btn.textContent;const n=$("name").value.trim(),f=$("feat").value.split("\n").map(x=>x.trim()).filter(Boolean);if(!n||!f.length){$("msg").textContent=t.ai_fail;return render(posts())}
+ btn.disabled=true;btn.textContent=t.ai_busy;$("msg").textContent="";
+ try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+  const r=await fetch(AI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lang:lg(),name:n,features:f,price:$("price").value.trim(),cta:$("cta").value.trim()}),signal:ctl.signal});
+  clearTimeout(to);const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||r.status);
+  const items=[["Facebook",j.facebook],["Instagram",j.instagram],["TikTok",j.tiktok]];if(j.script)items.push([t.script,j.script]);
+  $("msg").textContent="";render(items);
+ }catch(e){$("msg").textContent=t.ai_fail;render(posts())}
+ finally{btn.disabled=false;btn.textContent=old}};
 </script></body></html>
