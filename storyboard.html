@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS - Storyboard</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 20px;background:#fff;border-bottom:1px solid #e6dfd2}h1{font-size:18px;margin:0}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px;background:#fff}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.alt{background:#1e2230}button:disabled{opacity:.5}
+.note{font-size:12px;color:var(--muted)}canvas{width:100%;height:auto;border-radius:8px;background:#eee}
+#vo{white-space:pre-wrap;font-size:14px}
+</style></head><body>
+<script src="nav.js"></script>
+<header><h1>Storyboard <span class="note" id="priv">Runs in your browser. Nothing is uploaded.</span></h1></header>
+<main>
+<div class="panel">
+ <label><span id="l_lang">Language</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+ <label><span id="l_photo">Product photo</span><input type="file" id="photo" accept="image/*"></label>
+ <label><span id="l_title">Product name</span><input id="title"></label>
+ <label><span id="l_price">Price (EGP)</span><input id="price" value="4500" inputmode="numeric"></label>
+ <label><span id="l_lines">Voiceover, one line per shot (6 lines)</span><textarea id="lines" rows="7"></textarea></label>
+ <button id="go" disabled>Make storyboard</button><span class="note" id="st"></span>
+</div>
+<div class="panel" id="outp" hidden><canvas id="cv"></canvas><a class="btn" id="dl" download="storyboard.png">Download PNG</a><button class="alt" id="say" type="button">Read voiceover aloud</button><div id="vo"></div></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const T={ar:{l_lang:"اللغة",l_photo:"صورة المنتج",l_title:"اسم المنتج",l_price:"السعر (جنيه)",l_lines:"التعليق الصوتي، سطر لكل لقطة (٦ أسطر)",go:"اعمل الستوري بورد",dl:"تحميل PNG",say:"اسمع التعليق الصوتي",need:"اختار صورة الأول",done:"جاهز",head:"ستوري بورد إعلان",price:"جنيه",shots:["لقطة عامة","قريبة: الزاوية العلوية","قريبة: التفاصيل","لقطة من الجنب","قريبة: الخامة","الختام"],priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",nosay:"المتصفح لا يدعم القراءة بالصوت"},
+ en:{l_lang:"Language",l_photo:"Product photo",l_title:"Product name",l_price:"Price (EGP)",l_lines:"Voiceover, one line per shot (6 lines)",go:"Make storyboard",dl:"Download PNG",say:"Read voiceover aloud",need:"Pick a photo first",done:"Ready",head:"Commercial storyboard",price:"EGP",shots:["Wide shot","Close-up: top corner","Close-up: detail","Side angle","Close-up: material","Closing shot"],priv:"Runs in your browser. Nothing is uploaded.",nosay:"This browser cannot read text aloud"}};
+const D={ar:{title:"سرير أطفال خشب",lines:"نوم هادي لطفلك بيبدأ من هنا\nخشب طبيعي مقاوم للخدش\nتفاصيل متقنة وحواف ناعمة\nمقاس ١٢٠ في ٦٠ سم يناسب أي أوضاع\nصناعة مصرية بضمان\nاطلب الآن وهنوصله لحد بابك"},en:{title:"Wooden baby crib",lines:"Peaceful sleep starts here\nSolid natural wood, scratch resistant\nFine details and smooth edges\nSize 120 x 60 cm fits any room\nMade with a workmanship warranty\nOrder now, delivered to your door"}};
+const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
+function lg(){return $("lang").value}
+function apply(reset){const l=lg(),t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";for(const k of["l_lang","l_photo","l_title","l_price","l_lines","priv"])$(k).textContent=t[k];$("go").textContent=t.go;$("dl").textContent=t.dl;$("say").textContent=t.say;if(reset){$("title").value=D[l].title;$("lines").value=D[l].lines}}
+$("lang").onchange=()=>apply(true);apply(true);
+let img=null;
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;$("go").disabled=false;$("st").textContent=""};i.src=URL.createObjectURL(f)};
+function wrap(c,text,w){const a=text.split(/\s+/),r=[];let cur="";for(const x of a){const t=cur?cur+" "+x:x;if(c.measureText(t).width>w&&cur){r.push(cur);cur=x}else cur=t}if(cur)r.push(cur);return r}
+const CROPS=[[0,0,1,1],[.05,.02,.6,.6],[.3,.25,.5,.5],[.45,.05,.55,.7],[.1,.45,.6,.55],[0,0,1,1]];
+function draw(){const l=lg(),t=T[l],ar=l==="ar",W=1800,pw=540,g=30,m=60,ph=540,th=230,H=230+2*(ph+th+g)+m;
+ const c=$("cv");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#f8f4ed";x.fillRect(0,0,W,H);
+ x.direction=ar?"rtl":"ltr";x.textBaseline="top";
+ x.fillStyle="#1e2230";x.font='800 64px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.textAlign=ar?"right":"left";x.fillText($("title").value,ar?W-m:m,60);
+ x.fillStyle="#666c7e";x.font='600 34px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.fillText(t.head+"  |  "+$("price").value+" "+t.price,ar?W-m:m,145);
+ const lines=$("lines").value.split("\n").map(s=>s.trim());
+ for(let i=0;i<6;i++){const col=ar?2-i%3:i%3,row=Math.floor(i/3),px=m+col*(pw+g),py=230+row*(ph+th+g);
+  x.fillStyle="#fff";x.beginPath();x.roundRect(px,py,pw,ph+th,22);x.fill();
+  const cr=CROPS[i],sw=img.naturalWidth*cr[2],sh=img.naturalHeight*cr[3],s=Math.max(pw/sw,ph/sh),dw=sw*s,dh=sh*s;
+  x.save();x.beginPath();x.roundRect(px,py,pw,ph,[22,22,0,0]);x.clip();x.drawImage(img,img.naturalWidth*cr[0],img.naturalHeight*cr[1],sw,sh,px+(pw-dw)/2,py+(ph-dh)/2,dw,dh);x.restore();
+  x.fillStyle="rgba(0,0,0,.65)";x.beginPath();x.roundRect(px+16,py+16,76,56,14);x.fill();x.fillStyle="#fff";x.font='800 34px Arial,sans-serif';x.textAlign="center";x.direction="ltr";x.fillText(String(i+1),px+54,py+26);
+  x.direction=ar?"rtl":"ltr";x.textAlign=ar?"right":"left";const tx=ar?px+pw-24:px+24;
+  x.fillStyle="#e4572e";x.font='800 28px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.fillText(t.shots[i],tx,py+ph+18);
+  x.fillStyle="#1e2230";x.font='600 32px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';wrap(x,lines[i]||"",pw-48).slice(0,4).forEach((ln,k)=>x.fillText(ln,tx,py+ph+66+k*44))}
+ return c}
+$("go").onclick=()=>{if(!img){$("st").textContent=T[lg()].need;return}
+ const c=draw();c.toBlob(b=>{$("dl").href=URL.createObjectURL(b);$("outp").hidden=false;$("vo").textContent=$("lines").value;$("st").textContent=T[lg()].done+" \u2066("+c.width+"x"+c.height+")\u2069";window.__sb={w:c.width,h:c.height,size:b.size}})};
+$("say").onclick=()=>{if(!window.speechSynthesis){$("st").textContent=T[lg()].nosay;return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($("lines").value.replace(/\n/g,". "));u.lang=lg()==="ar"?"ar-EG":"en-US";speechSynthesis.speak(u)};
+</script></body></html>
