@@ -27,7 +27,7 @@ img.thumb{width:100%;border-radius:10px;display:block}
   <button id="exp">تصدير ملف</button>
   <button id="imp" class="ghost">استيراد ملف</button>
   <button id="clr" class="ghost">مسح الكل</button>
-  <input id="file" type="file" accept="application/json" style="display:none">
+  <input id="file" type="file" accept=".zip,.json,application/zip,application/json" style="display:none">
  </div>
  <div class="note" id="count"></div>
  <div class="bar" id="filters"></div>
@@ -39,8 +39,8 @@ img.thumb{width:100%;border-radius:10px;display:block}
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
 const LANG=q.get("lang")==="en"?"en":"ar";
-const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
-en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
+const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",packing:"بنجهز الحزمة...",packed:"تم التنزيل",packfail:"مقدرناش نصدّر",missing:"الملف مش موجود على المتصفح ده",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
+en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",packing:"Packing...",packed:"Downloaded",packfail:"Export failed",missing:"File missing on this browser",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
 const t=T[LANG];let cur="all";
 document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
 $("h1").textContent=t.h1;$("sub").textContent=t.sub;$("exp").textContent=t.exp;$("imp").textContent=t.imp;$("clr").textContent=t.clr;
@@ -67,7 +67,7 @@ function draw(){
   const ht=document.createElement("h3");ht.textContent=k==="__none"?(LANG==="ar"?"بدون مشروع":"No project"):k;
   const hm=document.createElement("div");hm.className="meta";hm.textContent=g.length+" "+(LANG==="ar"?"أصل":"assets");
   const gb=document.createElement("button");gb.className="sm";gb.textContent=LANG==="ar"?"تصدير الحزمة":"Export pack";
-  gb.onclick=()=>{const blob=new Blob([JSON.stringify({app:"creator-os",kind:"campaign-pack",project:k==="__none"?"":k,exported:new Date().toISOString(),items:g},null,1)],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="pack-"+(k==="__none"?"assets":k).replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,40)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+  gb.onclick=()=>{const nm="pack-"+(k==="__none"?"assets":k).replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,40)+".zip";gb.disabled=true;const old=gb.textContent;gb.textContent=t.packing;COS_LIB.pack(g,{kind:"campaign-pack",project:k==="__none"?"":k}).then(blob=>{dl(blob,nm);gb.textContent=t.packed;setTimeout(()=>{gb.textContent=old;gb.disabled=false},1800)}).catch(e=>{gb.textContent=t.packfail;gb.disabled=false})};
   head.append(ht,hm,gb);$("list").appendChild(head);
   for(const it of g){
   const p=document.createElement("div");p.className="panel";
@@ -78,6 +78,8 @@ function draw(){
   m.append(b,d);if(it.brand)m.append(Object.assign(document.createElement("span"),{textContent:it.brand}));
   p.append(h,m);
   if(it.img){const im=document.createElement("img");im.className="thumb";im.src=it.img;im.alt="";p.appendChild(im)}
+  if(it.file){const vv=document.createElement("video");vv.className="thumb";vv.controls=true;vv.playsInline=true;vv.muted=true;vv.preload="metadata";vv.poster="";p.appendChild(vv);const note=document.createElement("div");note.className="note";note.textContent=(it.bytes?(it.bytes/1048576).toFixed(1)+" MB":"")+(it.mime?" · "+extOf2(it.mime):"");p.appendChild(note);
+   COS_LIB.url(it.id).then(u=>{if(u){vv.src=u;vv.onloadedmetadata=()=>{};}else{note.textContent=t.missing;vv.remove()}})}
   const txt=textOf(it);
   if(txt){const d2=document.createElement("div");d2.className="post";d2.textContent=txt;p.appendChild(d2)}
   const bar=document.createElement("div");bar.className="bar";
@@ -87,9 +89,16 @@ function draw(){
   }
  }
 }
-$("exp").onclick=()=>{const a=COS_LIB.all();const blob=new Blob([JSON.stringify({app:"creator-os",version:1,items:a},null,1)],{type:"application/json"});const u=URL.createObjectURL(blob);const x=document.createElement("a");x.href=u;x.download="creator-os-library-"+new Date().toISOString().slice(0,10)+".json";x.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+function extOf2(m){m=(m||"").toLowerCase();return m.indexOf("mp4")>=0?"mp4":m.indexOf("webm")>=0?"webm":m.indexOf("jpeg")>=0?"jpg":m.split("/").pop()}
+function dl(blob,name){const u=URL.createObjectURL(blob);const x=document.createElement("a");x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+$("exp").onclick=async()=>{const a=COS_LIB.all();if(!a.length)return;$("exp").disabled=true;const old=$("exp").textContent;$("exp").textContent=t.packing;try{const blob=await COS_LIB.pack(a,{kind:"library"});dl(blob,"creator-os-library-"+new Date().toISOString().slice(0,10)+".zip");$("exp").textContent=t.packed}catch(e){$("exp").textContent=t.packfail}finally{$("exp").disabled=false;setTimeout(()=>{$("exp").textContent=old},1800)}};
 $("imp").onclick=()=>$("file").click();
-$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{const j=JSON.parse(await f.text());const inc=Array.isArray(j)?j:j.items;if(!Array.isArray(inc))throw 0;const cur=COS_LIB.all();const ids=new Set(cur.map(x=>x.id));const merged=cur.concat(inc.filter(x=>x&&x.id&&!ids.has(x.id)));COS_LIB.replace(merged);draw()}catch(e){alert("bad file")}finally{$("file").value=""}};
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;const nm=$("count");try{
+ let inc=[];
+ if(/\.zip$/i.test(f.name)||f.type==="application/zip"){inc=await COS_LIB.unpack(f)}
+ else{const j=JSON.parse(await f.text());inc=Array.isArray(j)?j:j.items;if(!Array.isArray(inc))throw 0}
+ const added=COS_LIB.merge(inc);nm.textContent=(added||0)+" "+(LANG==="ar"?"اتضاف من الملف":"imported");draw();
+}catch(e){alert(LANG==="ar"?"الملف مش سليم":"bad file")}finally{$("file").value=""}};
 $("clr").onclick=()=>{if(confirm(t.confirm)){COS_LIB.clear();draw()}};
 draw();
 </script></body></html>
