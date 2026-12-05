@@ -43,7 +43,7 @@ button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;pad
  <div id="copy" hidden></div>
 </section>
 </main>
-<script src="nav.js"></script>
+<script src="nav.js"></script><script src="brand.js"></script>
 <script>
 "use strict";
 const ASPECTS={square:[1080,1080],story:[1080,1920],wide:[1600,900],facebook:[1200,628]};
@@ -54,7 +54,7 @@ const THEMES={
  dark:{INK:"#f5f1ea",MUTED:"#b9bfd0",ACCENT:"#d9480f",BG1:"#151823",BG2:"#222737"},
  mint:{INK:"#14302a",MUTED:"#4d6b63",ACCENT:"#0f8a62",BG1:"#eef7f3",BG2:"#dcede5"},
  blush:{INK:"#3a1f24",MUTED:"#7a5a60",ACCENT:"#d6455d",BG1:"#fdf1f0",BG2:"#f7e0dd"}};
-function setTheme(n){({INK,MUTED,ACCENT,BG1,BG2}=THEMES[n]||THEMES.cream)}
+function setTheme(n){({INK,MUTED,ACCENT,BG1,BG2}=THEMES[n]||THEMES.cream);if(window.COS_BRAND&&window.COS_BRAND.color)ACCENT=window.COS_BRAND.color}
 setTheme("cream");
 const FLAGS={};
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
