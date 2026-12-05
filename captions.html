@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS - Captions</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px;background:#fff}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+h3{margin:0;font-size:15px}.post{white-space:pre-wrap;background:#faf7f1;border-radius:10px;padding:10px;font-size:15px;line-height:1.6}.note{font-size:12px;color:var(--muted)}
+</style></head><body>
+<script src="nav.js"></script>
+<main>
+<div class="panel">
+ <label><span id="l_lang">Language</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+ <label><span id="l_name">Product name</span><input id="name"></label>
+ <label><span id="l_feat">Features, one per line</span><textarea id="feat" rows="4"></textarea></label>
+ <label><span id="l_price">Price (EGP)</span><input id="price" value="4500" inputmode="numeric"></label>
+ <label><span id="l_cta">Call to action</span><input id="cta"></label>
+ <button id="go">Write posts</button><span class="note" id="priv"></span>
+</div>
+<div id="out" style="display:flex;flex-direction:column;gap:14px"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const T={ar:{l_lang:"اللغة",l_name:"اسم المنتج",l_feat:"المميزات، سطر لكل ميزة",l_price:"السعر (جنيه)",l_cta:"دعوة للشراء",go:"اكتب البوستات",copy:"نسخ",copied:"تم النسخ",cur:"جنيه",priv:"يعمل في متصفحك. لا يتم رفع أي شيء."},en:{l_lang:"Language",l_name:"Product name",l_feat:"Features, one per line",l_price:"Price (EGP)",l_cta:"Call to action",go:"Write posts",copy:"Copy",copied:"Copied",cur:"EGP",priv:"Runs in your browser. Nothing is uploaded."}};
+const D={ar:{name:"سرير أطفال خشب طبيعي",feat:"خشب طبيعي مقاوم للخدش\nمقاس ١٢٠ في ٦٠ سم\nشحن لكل المحافظات\nضمان على الصناعة",cta:"اطلب الآن في الرسائل"},en:{name:"Solid wood baby crib",feat:"Solid natural wood\nSize 120 x 60 cm\nNationwide delivery\nWorkmanship warranty",cta:"Order now by message"}};
+const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
+const lg=()=>$("lang").value;
+function apply(r){const l=lg(),t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";for(const k of["l_lang","l_name","l_feat","l_price","l_cta","priv"])$(k).textContent=t[k];$("go").textContent=t.go;if(r){$("name").value=D[l].name;$("feat").value=D[l].feat;$("cta").value=D[l].cta}}
+$("lang").onchange=()=>apply(true);apply(true);
+const tag=(s)=>"#"+s.replace(/[^\p{L}\p{N}]+/gu,"");
+function posts(){const l=lg(),t=T[l],n=$("name").value.trim(),f=$("feat").value.split("\n").map(s=>s.trim()).filter(Boolean),p=$("price").value.trim()+" "+t.cur,c=$("cta").value.trim();
+ const words=n.split(/\s+/).filter(w=>w.length>2);const base=l==="ar"?["سراير_اطفال","مصر","بيبي","اطفال","تسوق_اونلاين"]:["babycrib","nursery","babyessentials","madeinegypt","shoponline"];
+ const tags=[...new Set([...words.map(tag),...base.map(x=>"#"+x)])];
+ const fb=(l==="ar"?"✨ ":"✨ ")+n+"\n\n"+f.map(x=>"✔ "+x).join("\n")+"\n\n💰 "+p+"\n"+c+" 📩\n\n"+tags.slice(0,4).join(" ");
+ const ig=n+" 🤍\n"+f.slice(0,3).map(x=>"• "+x).join("\n")+"\n"+p+"\n"+c+"\n.\n.\n"+tags.join(" ");
+ const tk=(l==="ar"?"استنى! ":"Wait! ")+n+" 👀 "+f.slice(0,2).join(" + ")+" | "+p+" | "+c+" "+tags.slice(0,5).join(" ");
+ return [["Facebook",fb],["Instagram",ig],["TikTok",tk]]}
+$("go").onclick=()=>{const t=T[lg()];$("out").innerHTML="";for(const [n,s] of posts()){const p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const d=document.createElement("div");d.className="post";d.textContent=s;const b=document.createElement("button");b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(s)}catch(e){const r=document.createRange();r.selectNodeContents(d);const z=getSelection();z.removeAllRanges();z.addRange(r);document.execCommand("copy")}b.textContent=t.copied};p.append(h,d,b);$("out").appendChild(p)}};
+</script></body></html>
