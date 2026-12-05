@@ -1,0 +1,5 @@
+(function(){var p=location.pathname.split("/").pop()||"index.html";
+var L=[["index.html","Home","الرئيسية"],["product.html","Product creatives","صور المنتجات"],["social.html","Social clips","مقاطع السوشيال"],["storyboard.html","Storyboard","ستوري بورد"]];
+var s=document.createElement("style");s.textContent="#cosnav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#1e2230;font:600 13px 'Noto Sans','Noto Sans Arabic',Arial,sans-serif;direction:ltr;-webkit-overflow-scrolling:touch}#cosnav b{color:#fff;padding:6px 10px;white-space:nowrap}#cosnav a{color:#d8dbe6;text-decoration:none;padding:6px 12px;border-radius:999px;white-space:nowrap}#cosnav a.on{background:#e4572e;color:#fff}";document.head.appendChild(s);
+var n=document.createElement("nav");n.id="cosnav";n.innerHTML="<b>AI Creator OS</b>"+L.map(function(x){return '<a href="'+x[0]+'"'+(x[0]===p||(p===""&&x[0]==="index.html")?' class="on"':'')+'>'+x[1]+' · '+x[2]+'</a>'}).join("");
+document.body.insertBefore(n,document.body.firstChild)})();
