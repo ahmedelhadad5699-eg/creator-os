@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS - Brand kit</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,select{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px;background:#fff}input[type=color]{height:46px;padding:2px}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}button.alt{background:#1e2230}
+.note{font-size:12px;color:var(--muted)}#prev{display:flex;align-items:center;gap:12px}#prev img{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#eee}
+#chip{padding:8px 16px;border-radius:999px;color:#fff;font-weight:800}
+</style></head><body>
+<script src="nav.js"></script><script src="brand.js"></script>
+<main><div class="panel">
+ <label><span id="l_lang">Language</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+ <label><span id="l_logo">Logo (optional)</span><input type="file" id="logo" accept="image/*"></label>
+ <label><span id="l_color">Brand colour</span><input type="color" id="color" value="#e4572e"></label>
+ <label><span id="l_handle">Page name or handle (shown on images)</span><input id="handle"></label>
+ <div id="prev"><img id="pimg" alt="" hidden><span id="chip">Preview</span></div>
+ <button id="save">Save brand</button><button class="alt" id="clear" type="button">Remove brand</button>
+ <span class="note" id="st"></span><span class="note" id="priv"></span>
+</div></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const T={ar:{l_lang:"اللغة",l_logo:"اللوجو (اختياري)",l_color:"لون البراند",l_handle:"اسم الصفحة (يظهر على الصور)",save:"حفظ",clear:"مسح البراند",saved:"تم الحفظ. الصور المصغرة والستوري بورد والمنتجات هتستخدمه.",cleared:"تم المسح",priv:"يتحفظ على جهازك فقط في المتصفح."},en:{l_lang:"Language",l_logo:"Logo (optional)",l_color:"Brand colour",l_handle:"Page name or handle (shown on images)",save:"Save brand",clear:"Remove brand",saved:"Saved. Thumbnails, storyboard and product images will use it.",cleared:"Removed",priv:"Stored only in this browser on your device."}};
+const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
+const lg=()=>$("lang").value;let logo=window.COS_BRAND.logo||"";
+function apply(){const t=T[lg()];document.documentElement.lang=lg();document.documentElement.dir=lg()==="ar"?"rtl":"ltr";for(const k of["l_lang","l_logo","l_color","l_handle","priv"])$(k).textContent=t[k];$("save").textContent=t.save;$("clear").textContent=t.clear}
+function prev(){$("chip").style.background=$("color").value;$("chip").textContent=$("handle").value||"Preview";if(logo){$("pimg").src=logo;$("pimg").hidden=false}else $("pimg").hidden=true}
+$("lang").onchange=apply;apply();
+$("color").value=window.COS_BRAND.color||"#e4572e";$("handle").value=window.COS_BRAND.handle||"";prev();
+$("color").oninput=prev;$("handle").oninput=prev;
+$("logo").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const s=Math.min(1,256/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);logo=c.toDataURL("image/png");prev()};i.src=URL.createObjectURL(f)};
+$("save").onclick=()=>{localStorage.setItem("cos_brand",JSON.stringify({logo,color:$("color").value,handle:$("handle").value.trim()}));$("st").textContent=T[lg()].saved};
+$("clear").onclick=()=>{localStorage.removeItem("cos_brand");logo="";$("handle").value="";$("color").value="#e4572e";prev();$("st").textContent=T[lg()].cleared};
+</script></body></html>
