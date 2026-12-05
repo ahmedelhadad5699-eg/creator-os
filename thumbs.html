@@ -11,7 +11,7 @@ input,select{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px
 button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 button:disabled{opacity:.5}.note{font-size:12px;color:var(--muted)}h3{margin:0;font-size:13px;color:var(--muted)}canvas{width:100%;height:auto;border-radius:10px;background:#eee}
 </style></head><body>
-<script src="nav.js"></script>
+<script src="nav.js"></script><script src="brand.js"></script>
 <main>
 <div class="panel">
  <label><span id="l_lang">Language</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
@@ -34,6 +34,10 @@ function apply(r){const l=lg(),t=T[l];document.documentElement.lang=l;document.d
 $("lang").onchange=()=>apply(true);apply(true);
 let img=null;$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;$("go").disabled=false};i.src=URL.createObjectURL(f)};
 function wrap(c,t,w){const a=t.split(/\s+/),r=[];let cur="";for(const x of a){const u=cur?cur+" "+x:x;if(c.measureText(u).width>w&&cur){r.push(cur);cur=x}else cur=u}if(cur)r.push(cur);return r}
+let LOGO=null;if(window.COS_BRAND.logo){LOGO=new Image();LOGO.src=window.COS_BRAND.logo}
+function brandMark(x,W,H,ar,fs){const B=window.COS_BRAND;if(!B.logo&&!B.handle)return;const m=W*.04,sz=Math.min(W,H)*.1;x.save();x.shadowBlur=0;let cx=ar?W-m:m;
+ if(LOGO&&LOGO.complete&&LOGO.naturalWidth){const r=LOGO.naturalWidth/LOGO.naturalHeight,w=sz*r;x.drawImage(LOGO,ar?cx-w:cx,m,w,sz);cx+=ar?-(w+m*.5):w+m*.5}
+ if(B.handle){x.font=`700 ${sz*.38}px "Noto Sans","Noto Sans Arabic",Arial,sans-serif`;x.direction=ar?"rtl":"ltr";x.textAlign=ar?"right":"left";x.textBaseline="middle";x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=8;x.fillText("\u2066"+B.handle+"\u2069",cx,m+sz/2)}x.restore()}
 function render(W,H,ar){const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
  const s=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*s,h=img.naturalHeight*s;x.drawImage(img,(W-w)/2,(H-h)/2,w,h);
  const wide=W/H>1.6,u=Math.min(W,H*(wide?1.6:1));
@@ -43,8 +47,8 @@ function render(W,H,ar){const c=document.createElement("canvas");c.width=W;c.hei
  const lines=wrap(x,$("head").value,tw),lh=fs*1.25,bh=$("badge").value?fs*1.3:0,total=lines.length*lh+(bh?bh+fs*.4:0);
  let y=wide?(H-total)/2:H-total-H*.08;const tx=ar?W-mx:mx;x.fillStyle="#fff";x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=fs*.15;
  lines.forEach((l,i)=>x.fillText(l,tx,y+i*lh));x.shadowBlur=0;y+=lines.length*lh+fs*.4;
- if($("badge").value){x.font=`800 ${fs*.8}px "Noto Sans","Noto Sans Arabic",Arial,sans-serif`;const bw=x.measureText($("badge").value).width+fs*.9;x.fillStyle="#e4572e";x.beginPath();x.roundRect(ar?tx-bw:tx,y,bw,bh,bh/2);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText($("badge").value,(ar?tx-bw:tx)+bw/2,y+(bh-fs*.8*1.2)/2)}
- return c}
+ if($("badge").value){x.font=`800 ${fs*.8}px "Noto Sans","Noto Sans Arabic",Arial,sans-serif`;const bw=x.measureText($("badge").value).width+fs*.9;x.fillStyle=(window.COS_BRAND.color||"#e4572e");x.beginPath();x.roundRect(ar?tx-bw:tx,y,bw,bh,bh/2);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText($("badge").value,(ar?tx-bw:tx)+bw/2,y+(bh-fs*.8*1.2)/2)}
+ brandMark(x,W,H,ar,fs);return c}
 $("go").onclick=()=>{if(!img){$("st").textContent=T[lg()].need;return}const ar=lg()==="ar";$("out").innerHTML="";window.__th=[];
  for(const [n,W,H] of SZ){const c=render(W,H,ar),p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const a=document.createElement("a");a.className="btn";a.textContent=T[lg()].dl;a.download=n.split(" ")[0].toLowerCase()+".png";c.toBlob(b=>{a.href=URL.createObjectURL(b)});p.append(h,c,a);$("out").appendChild(p);window.__th.push([W,H])}
  $("st").textContent=T[lg()].done};
