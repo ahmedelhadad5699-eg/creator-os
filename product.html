@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS - Product creatives</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid #e6dfd2;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}
+main{max-width:1200px;margin:0 auto;padding:20px;display:grid;grid-template-columns:320px 1fr;gap:24px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+form{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px;align-self:start}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input,select,textarea{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px;background:#fff}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:8px}
+.card canvas{width:100%;height:auto;border-radius:8px;background:#eee}
+.card h3{margin:0;font-size:13px;color:var(--muted)}
+.panel{background:#fff;border-radius:14px;padding:14px;margin-top:20px;box-shadow:0 2px 10px #0001}
+.qr{display:flex;gap:8px;align-items:baseline;font-size:14px;margin:4px 0}.qr b{min-width:54px}.ok{color:#14804a}.warn{color:#b26a00}.bad{color:#c0262d}
+#copy{white-space:pre-wrap;background:#fff;border-radius:14px;padding:14px;margin-top:20px;box-shadow:0 2px 10px #0001}
+.note{font-size:12px;color:var(--muted)}
+</style></head><body>
+<header><h1>AI Creator OS &middot; <span id="sub">Product creatives</span></h1><span class="note" id="priv">Runs in your browser. Nothing is uploaded.</span></header>
+<main>
+<form id="f">
+ <label><span id="l_lang">Language</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+ <label><span id="l_theme">Style</span><select id="theme"><option value="cream">Cream / كريمي</option><option value="dark">Dark / داكن</option><option value="mint">Mint / نعناعي</option><option value="blush">Blush / وردي</option></select></label>
+ <label><span id="l_photo">Product photo</span><input type="file" id="photo" accept="image/*"></label>
+ <label><span id="l_title">Product name</span><input id="title" value="سرير أطفال خشب"></label>
+ <label><span id="l_mat">Material</span><input id="mat" value="خشب طبيعي"></label>
+ <label><span id="l_size">Size</span><input id="size" value="120 في 60 سم"></label>
+ <label><span id="l_price">Price (EGP)</span><input id="price" value="4500" inputmode="numeric"></label>
+ <button type="submit" id="go">Generate</button>
+ <span class="note" id="hint">Pick a photo, then Generate.</span>
+</form>
+<section>
+ <div class="grid" id="out"></div>
+ <div id="qa" class="panel" hidden></div>
+ <div id="adbox" class="panel" hidden><button type="button" id="ad">Make short ad</button> <span class="note" id="adst"></span><br><video id="vid" controls playsinline muted hidden style="max-width:100%;max-height:70vh;margin-top:10px;border-radius:10px"></video><br><a id="vdl" class="btn" hidden>Download video</a></div>
+ <div id="copy" hidden></div>
+</section>
+</main>
+<script src="nav.js"></script>
+<script>
+"use strict";
+const ASPECTS={square:[1080,1080],story:[1080,1920],wide:[1600,900],facebook:[1200,628]};
+const NAMES={square:"Square 1080x1080",story:"Story 1080x1920",wide:"Wide 1600x900",facebook:"Facebook link 1200x628"};
+let INK,MUTED,ACCENT,BG1,BG2;
+const THEMES={
+ cream:{INK:"#1e2230",MUTED:"#666c7e",ACCENT:"#e4572e",BG1:"#f8f4ed",BG2:"#f2ece1"},
+ dark:{INK:"#f5f1ea",MUTED:"#b9bfd0",ACCENT:"#d9480f",BG1:"#151823",BG2:"#222737"},
+ mint:{INK:"#14302a",MUTED:"#4d6b63",ACCENT:"#0f8a62",BG1:"#eef7f3",BG2:"#dcede5"},
+ blush:{INK:"#3a1f24",MUTED:"#7a5a60",ACCENT:"#d6455d",BG1:"#fdf1f0",BG2:"#f7e0dd"}};
+function setTheme(n){({INK,MUTED,ACCENT,BG1,BG2}=THEMES[n]||THEMES.cream)}
+setTheme("cream");
+const FLAGS={};
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const fxAt=p=>({zoom:1+.08*ease(p),ta:ease((p-.12)/.25),ca:ease((p-.5)/.2)});
+const FAM='"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif';
+const DICT={
+ ar:{bul:(m,s)=>[`الخامة: ${m}`,`المقاس: ${s}`,"شحن لكل المحافظات","ضمان على الصناعة"],cta:"اطلب الآن",cur:"جنيه"},
+ en:{bul:(m,s)=>[`Material: ${m}`,`Size: ${s}`,"Nationwide delivery","Workmanship warranty"],cta:"Order now",cur:"EGP"}};
+const UI={
+ en:{sub:"Product creatives",priv:"Runs in your browser. Nothing is uploaded.",l_lang:"Language",l_theme:"Style",ad:"Make short ad (6s video)",adrec:"Recording... please wait",addone:"Ad ready",adfail:"This browser cannot record video. Try Chrome.",vdl:"Download video",qa:"Quality check",l_photo:"Product photo",l_title:"Product name",l_mat:"Material",l_size:"Size",l_price:"Price (EGP)",go:"Generate",hint:"Pick a photo, then Generate.",dl:"Download PNG",copy:"Listing copy"},
+ ar:{sub:"تصاميم المنتج",priv:"يعمل داخل المتصفح. لا يتم رفع أي شيء.",l_lang:"اللغة",l_theme:"الستايل",ad:"اعمل إعلان فيديو قصير (٦ ثواني)",adrec:"بيتسجل... استنى",addone:"الإعلان جاهز",adfail:"المتصفح ده مش بيسجل فيديو. جرب كروم.",vdl:"تحميل الفيديو",qa:"فحص الجودة",l_photo:"صورة المنتج",l_title:"اسم المنتج",l_mat:"الخامة",l_size:"المقاس",l_price:"السعر (جنيه)",go:"إنشاء",hint:"اختر صورة ثم اضغط إنشاء.",dl:"تحميل PNG",copy:"نص الإعلان"}};
+let photoImg=null;const q=new URLSearchParams(location.search);
+
+function listing(lang){
+ const d=DICT[lang],v=id=>document.getElementById(id).value.trim();
+ const price=v("price");
+ return {title:v("title"),bullets:d.bul(v("mat"),v("size")),cta:d.cta,price:price?`${price} ${d.cur}`:""};
+}
+function font(px){return `700 ${Math.round(px)}px ${FAM}`}
+function tw(c,s,f){c.font=f;return c.measureText(s).width}
+function wrap(c,s,f,maxw,maxl){
+ const lines=[];let cur="";
+ for(const w of s.split(" ")){const t=(cur+" "+w).trim();
+  if(cur&&tw(c,t,f)>maxw){lines.push(cur);cur=w}else cur=t}
+ lines.push(cur);
+ return lines.length>maxl?[...lines.slice(0,maxl-1),lines.slice(maxl-1).join(" ")]:lines;
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function text(c,s,x,y,f,fill,ar){ // x is the right edge when ar, else the left edge
+ c.font=f;c.fillStyle=fill;c.direction=ar?"rtl":"ltr";c.textAlign=ar?"right":"left";c.textBaseline="top";c.fillText(s,x,y);
+}
+function card(c,img,x0,y0,x1,y1,r,zoom=1){
+ const w=x1-x0,h=y1-y0;
+ c.save();c.shadowColor="rgba(40,30,20,.28)";c.shadowBlur=36;c.shadowOffsetY=14;c.fillStyle="#fff";rr(c,x0,y0,w,h,r);c.fill();c.restore();
+ c.save();rr(c,x0,y0,w,h,r);c.clip();
+ const s=Math.max(w/img.width,h/img.height),dw=img.width*s*zoom,dh=img.height*s*zoom;
+ c.drawImage(img,x0+(w-dw)/2,y0+(h-dh)/2,dw,dh);c.restore();
+}
+function block(c,x0,x1,y,l,ar,u,draw){
+ const edge=ar?x1:x0,maxw=x1-x0,ft=font(u*1.9),fb=font(u*1.05);
+ const tl=wrap(c,l.title,ft,maxw,2);FLAGS.lines=tl.length;FLAGS.over=tl.some(x=>tw(c,x,ft)>maxw);
+ for(const ln of tl){if(draw)text(c,ln,edge,y,ft,INK,ar);y+=u*2.5}
+ y+=u*.8;
+ if(draw){c.fillStyle=ACCENT;const rw=u*3;rr(c,ar?x1-rw:x0,y,rw,Math.max(4,u*.22),3);c.fill()}
+ y+=u*1.1;const r=u*.28;
+ for(const b of l.bullets){
+  if(draw){const cx=ar?x1-r:x0+r;c.fillStyle=ACCENT;c.beginPath();c.arc(cx,y+u*.62,r,0,7);c.fill();
+   text(c,b,ar?x1-r*2-u*.6:x0+r*2+u*.6,y,fb,MUTED,ar)}
+  y+=u*1.65}
+ return y;
+}
+function priceCta(c,x0,x1,y,l,ar,u){
+ const fp=font(u*2),fc=font(u*1.25),pw=l.price?tw(c,l.price,fp):0;
+ const bw=tw(c,l.cta,fc)+u*3,bh=u*2.9,gap=u*1.2,one=pw+gap+bw<=x1-x0;
+ const button=(bx,by)=>{c.fillStyle=ACCENT;rr(c,bx,by,bw,bh,bh/2);c.fill();
+  c.font=fc;c.fillStyle="#fff";c.direction=ar?"rtl":"ltr";c.textAlign="center";c.textBaseline="middle";c.fillText(l.cta,bx+bw/2,by+bh/2)};
+ const price=(px,py)=>{if(l.price)text(c,l.price,px,py+(bh-u*2.4)/2,fp,INK,ar)};
+ if(one){if(ar){price(x1,y);button(x0,y)}else{price(x0,y);button(x1-bw,y)}return y+bh}
+ FLAGS.stacked=true;const sh=u*3;y-=sh;price(ar?x1:x0,y);y+=sh;button(ar?x1-bw:x0,y);return y+bh;
+}
+function render(c,img,l,aspect,ar,fx={}){
+ FLAGS.lines=0;FLAGS.over=false;FLAGS.stacked=false;const zoom=fx.zoom||1,ta=fx.ta===undefined?1:fx.ta,ca=fx.ca===undefined?1:fx.ca;
+ const T=(f)=>{c.save();c.globalAlpha=f.a;c.translate(0,(1-f.a)*f.dy);f.fn();c.restore()};
+ const [W,H]=ASPECTS[aspect];c.canvas.width=W;c.canvas.height=H;
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,BG1);g.addColorStop(1,BG2);c.fillStyle=g;c.fillRect(0,0,W,H);
+ if(aspect==="wide"||aspect==="facebook"){
+  const m=H*.08,u=H/26;let px0=m,px1=W*.45,tx0=W*.52,tx1=W-m;
+  if(ar){px0=W-W*.45;px1=W-m;tx0=m;tx1=W*.48}
+  card(c,img,px0,m,px1,H-m,u*1.2,zoom);
+  T({a:ta,dy:u*1.5,fn:()=>block(c,tx0,tx1,m,l,ar,u,true)});T({a:ca,dy:0,fn:()=>priceCta(c,tx0,tx1,H-m-u*2.9,l,ar,u)});
+ }else{
+  const m=W*.07,u=W/34,top=aspect==="square"?m:H*.06;
+  const th=block(c,m,W-m,0,l,ar,u,false),rowH=u*2.9,bottom=H-m-(aspect==="story"?u*3:0);
+  const ph=Math.max(H*.2,bottom-rowH-u*1.6-th-u*1.8-top);
+  card(c,img,m,top,W-m,top+ph,u*1.2,zoom);
+  T({a:ta,dy:u*1.5,fn:()=>block(c,m,W-m,top+ph+u*1.8,l,ar,u,true)});T({a:ca,dy:0,fn:()=>priceCta(c,m,W-m,bottom-rowH,l,ar,u)});
+ }
+}
+function applyUI(lang){
+ const t=UI[lang];document.documentElement.lang=lang;document.body.dir=lang==="ar"?"rtl":"ltr";
+ for(const k of ["sub","priv","l_lang","l_photo","l_title","l_mat","l_size","l_price","l_theme","hint"])document.getElementById(k).textContent=t[k];
+ document.getElementById("go").textContent=t.go;
+}
+async function generate(){
+ const lang=document.getElementById("lang").value,ar=lang==="ar",l=listing(lang),t=UI[lang];
+ if(!photoImg){document.getElementById("hint").textContent=t.hint;return}
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const out=document.getElementById("out");out.innerHTML="";const flags={};
+ for(const a of Object.keys(ASPECTS)){
+  const box=document.createElement("div");box.className="card";
+  const h=document.createElement("h3");h.textContent=NAMES[a];
+  const cv=document.createElement("canvas");cv.id="cv-"+a;
+  setTheme(document.getElementById("theme").value);
+  render(cv.getContext("2d"),photoImg,l,a,ar,(q.get("fp")&&a==="story")?fxAt(+q.get("fp")):{});
+  flags[a]={lines:FLAGS.lines,over:FLAGS.over,stacked:FLAGS.stacked};
+  const dl=document.createElement("a");dl.className="btn";dl.textContent=t.dl;dl.download=`creative-${a}-${lang}.png`;
+  cv.toBlob(b=>{dl.href=URL.createObjectURL(b)});
+  box.append(h,cv,dl);out.append(box);
+ }
+ if(q.get("only")){const c=document.getElementById("cv-"+q.get("only"));document.body.innerHTML="";document.body.style.margin=0;c.style.width=c.width+"px";document.body.append(c);return}
+ showQA(lang,flags);
+ document.getElementById("adbox").hidden=false;document.getElementById("ad").textContent=t.ad;document.getElementById("vdl").textContent=t.vdl;
+ const cp=document.getElementById("copy");cp.hidden=false;
+ cp.textContent=t.copy+"\n\n"+l.title+"\n"+l.bullets.map(b=>"- "+b).join("\n")+"\n"+l.price+"  |  "+l.cta;
+ cp.dir=ar?"rtl":"ltr";
+}
+const LC=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const CR=(a,b)=>{const x=LC(a),y=LC(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function showQA(lang,flags){
+ const ar=lang==="ar",rows=[];
+ const ms=Math.min(photoImg.width,photoImg.height);
+ rows.push([ms>=1000?"ok":ms>=600?"warn":"bad",ar?"دقة الصورة":"Photo size",`${photoImg.width}x${photoImg.height}`+(ms<1000?(ar?" (صغيرة، الأفضل ١٠٠٠ بكسل أو أكتر)":" (small, 1000px+ is best)"):"")]);
+ const sc=document.createElement("canvas");sc.width=sc.height=32;const sx=sc.getContext("2d");sx.drawImage(photoImg,0,0,32,32);
+ const d=sx.getImageData(0,0,32,32).data;let sum=0;for(let i=0;i<d.length;i+=4)sum+=(d[i]*.299+d[i+1]*.587+d[i+2]*.114);const mean=sum/1024;
+ rows.push([mean>=45&&mean<=225?"ok":"warn",ar?"إضاءة الصورة":"Photo brightness",Math.round(mean)+"/255"+(mean<45?(ar?" (غامقة)":" (too dark)"):mean>225?(ar?" (فاتحة جدا)":" (too bright)"):"")]);
+ const c1=CR(INK,BG1),c2=CR("#ffffff",ACCENT);
+ rows.push([c1>=4.5?"ok":"warn",ar?"وضوح النص":"Text contrast",c1.toFixed(1)+":1"]);
+ rows.push([c2>=3?"ok":"warn",ar?"وضوح الزر":"Button contrast",c2.toFixed(1)+":1"]);
+ const over=Object.values(flags).some(f=>f.over),lines=Math.max(...Object.values(flags).map(f=>f.lines));
+ rows.push([over?"bad":"ok",ar?"النص جوه الإطار":"Text fits",over?(ar?"في نص طالع بره، قصر الاسم":"Some text overflows, shorten the name"):(ar?"كل الأحجام تمام":"all 4 formats")]);
+ const st=Object.entries(flags).filter(([,f])=>f.stacked).map(([k])=>k);
+ rows.push([st.length?"warn":"ok",ar?"السعر والزر":"Price and button",st.length?(ar?"تحت بعض في: ":"stacked in: ")+st.join(", "):(ar?"جنب بعض في الكل":"one row everywhere")]);
+ const el=document.getElementById("qa");el.hidden=false;el.dir=ar?"rtl":"ltr";
+ el.innerHTML="<b></b>";el.firstChild.textContent=UI[lang].qa;
+ for(const [k,a,b] of rows){const r=document.createElement("div");r.className="qr";const m=document.createElement("b");m.className=k;m.textContent=k==="ok"?"OK":k==="warn"?(ar?"تنبيه":"WARN"):(ar?"مشكلة":"FAIL");const t=document.createElement("span");t.textContent=a+": "+b;r.append(m,t);el.append(r)}
+ window.__qa=rows;
+}
+async function makeAd(){
+ const lang=document.getElementById("lang").value,ar=lang==="ar",l=listing(lang),t=UI[lang],st=document.getElementById("adst"),vid=document.getElementById("vid"),vdl=document.getElementById("vdl");
+ if(!photoImg||!window.MediaRecorder){st.textContent=t.adfail;return}
+ const mt=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+ if(!mt){st.textContent=t.adfail;return}
+ setTheme(document.getElementById("theme").value);
+ const cv=document.createElement("canvas"),c=cv.getContext("2d");render(c,photoImg,l,"story",ar,fxAt(0));
+ const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:4e6}),chunks=[];
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise(r=>rec.onstop=r);
+ st.textContent=t.adrec;document.getElementById("ad").disabled=true;
+ rec.start(200);const T0=performance.now(),DUR=6000;
+ await new Promise(res=>{const f=now=>{const p=Math.min(1,(now-T0)/DUR);render(c,photoImg,l,"story",ar,fxAt(p));p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+ await new Promise(r=>setTimeout(r,300));rec.stop();await done;
+ const blob=new Blob(chunks,{type:mt.split(";")[0]}),url=URL.createObjectURL(blob),ext=mt.startsWith("video/mp4")?"mp4":"webm";
+ vid.src=url;vid.hidden=false;vdl.href=url;vdl.download=`ad-story-${lang}.${ext}`;vdl.hidden=false;
+ st.textContent=t.addone+" \u2066("+(blob.size/1048576).toFixed(1)+" MB, "+ext+")\u2069";document.getElementById("ad").disabled=false;window.__ad={size:blob.size,ext};
+}
+document.getElementById("ad").addEventListener("click",makeAd);
+document.getElementById("theme").addEventListener("change",()=>{if(photoImg)generate()});
+if(q.get("theme")){document.getElementById("theme").value=q.get("theme")}
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+document.getElementById("photo").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(f){photoImg=await loadImg(URL.createObjectURL(f));generate()}});
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();generate()});
+document.getElementById("lang").addEventListener("change",e=>{
+ const ar=e.target.value==="ar";applyUI(e.target.value);
+ document.getElementById("title").value=ar?"سرير أطفال خشب":"Wooden baby crib";
+ document.getElementById("mat").value=ar?"خشب طبيعي":"Solid wood";
+ document.getElementById("size").value=ar?"120 في 60 سم":"120 x 60 cm";
+ if(photoImg)generate();
+});
+applyUI(document.getElementById("lang").value);
+if(q.get("lang")){document.getElementById("lang").value=q.get("lang");document.getElementById("lang").dispatchEvent(new Event("change"))}
+if(q.get("photo"))loadImg(q.get("photo")).then(i=>{photoImg=i;generate()});
+</script></body></html>
