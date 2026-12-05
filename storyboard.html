@@ -15,7 +15,7 @@ button.alt{background:#1e2230}button:disabled{opacity:.5}
 .note{font-size:12px;color:var(--muted)}canvas{width:100%;height:auto;border-radius:12px;background:#eee}
 #shots canvas{box-shadow:0 2px 10px #0002}#vo{white-space:pre-wrap;font-size:14px}
 </style></head><body>
-<script src="nav.js"></script>
+<script src="nav.js"></script><script src="brand.js"></script>
 <header><h1>Storyboard <span class="note" id="priv">Runs in your browser. Nothing is uploaded.</span></h1></header>
 <main>
 <div class="panel">
@@ -42,13 +42,14 @@ let img=null;
 $("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;$("go").disabled=false;$("st").textContent=""};i.src=URL.createObjectURL(f)};
 function wrap(c,text,w){const a=text.split(/\s+/),r=[];let cur="";for(const x of a){const t=cur?cur+" "+x:x;if(c.measureText(t).width>w&&cur){r.push(cur);cur=x}else cur=t}if(cur)r.push(cur);return r}
 const CROPS=[[0,0,1,1],[.05,.02,.6,.6],[.3,.25,.5,.5],[.45,.05,.55,.7],[.1,.45,.6,.55],[0,0,1,1]];
+let LG=null;if(window.COS_BRAND.logo){LG=new Image();LG.src=window.COS_BRAND.logo}
 function panel(x,px,py,i,lines,ar,t){const pw=540,ph=540;
   x.fillStyle="#fff";x.beginPath();x.roundRect(px,py,pw,ph+230,22);x.fill();
   const cr=CROPS[i],sw=img.naturalWidth*cr[2],sh=img.naturalHeight*cr[3],s=Math.max(pw/sw,ph/sh),dw=sw*s,dh=sh*s;
   x.save();x.beginPath();x.roundRect(px,py,pw,ph,[22,22,0,0]);x.clip();x.drawImage(img,img.naturalWidth*cr[0],img.naturalHeight*cr[1],sw,sh,px+(pw-dw)/2,py+(ph-dh)/2,dw,dh);x.restore();
   x.fillStyle="rgba(0,0,0,.65)";x.beginPath();x.roundRect(px+16,py+16,76,56,14);x.fill();x.fillStyle="#fff";x.font='800 34px Arial,sans-serif';x.textAlign="center";x.direction="ltr";x.textBaseline="top";x.fillText(String(i+1),px+54,py+26);
   x.direction=ar?"rtl":"ltr";x.textAlign=ar?"right":"left";const tx=ar?px+pw-24:px+24;
-  x.fillStyle="#e4572e";x.font='800 28px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.fillText(t.shots[i],tx,py+ph+18);
+  x.fillStyle=(window.COS_BRAND.color||"#e4572e");x.font='800 28px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.fillText(t.shots[i],tx,py+ph+18);
   x.fillStyle="#1e2230";x.font='600 32px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';wrap(x,lines[i]||"",pw-48).slice(0,4).forEach((ln,k)=>x.fillText(ln,tx,py+ph+66+k*44))}
 function cards(){const l=lg(),t=T[l],ar=l==="ar",lines=$("lines").value.split("\n").map(s=>s.trim());$("shots").innerHTML="";
  for(let i=0;i<6;i++){const c=document.createElement("canvas");c.width=540;c.height=770;panel(c.getContext("2d"),0,0,i,lines,ar,t);$("shots").appendChild(c)}}
@@ -56,7 +57,7 @@ function draw(){const l=lg(),t=T[l],ar=l==="ar",W=1800,pw=540,g=30,m=60,ph=540,t
  const c=$("cv");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#f8f4ed";x.fillRect(0,0,W,H);
  x.direction=ar?"rtl":"ltr";x.textBaseline="top";
  x.fillStyle="#1e2230";x.font='800 64px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.textAlign=ar?"right":"left";x.fillText($("title").value,ar?W-m:m,60);
- x.fillStyle="#666c7e";x.font='600 34px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.fillText(t.head+"  |  "+$("price").value+" "+t.price,ar?W-m:m,145);
+ x.fillStyle="#666c7e";x.font='600 34px "Noto Sans","Noto Sans Arabic",Arial,sans-serif';x.fillText(t.head+"  |  "+$("price").value+" "+t.price+(window.COS_BRAND.handle?"  |  \u2066"+window.COS_BRAND.handle+"\u2069":""),ar?W-m:m,145);if(LG&&LG.complete&&LG.naturalWidth){const hh=110,ww=hh*LG.naturalWidth/LG.naturalHeight;x.drawImage(LG,ar?m:W-m-ww,50,ww,hh)}
  const lines=$("lines").value.split("\n").map(s=>s.trim());
  for(let i=0;i<6;i++){const col=ar?2-i%3:i%3,row=Math.floor(i/3);panel(x,m+col*(pw+g),230+row*(ph+th+g),i,lines,ar,t)}
  return c}
