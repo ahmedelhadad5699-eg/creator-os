@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS - Library</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid #d9d1c2}
+button.sm{padding:7px 12px;font-size:13px;font-weight:600}
+h1{font-size:20px;margin:0}h3{margin:0;font-size:15px}
+.note{font-size:12px;color:var(--muted)}
+.post{white-space:pre-wrap;background:#faf7f1;border-radius:10px;padding:10px;font-size:14px;line-height:1.6;max-height:170px;overflow:hidden}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.badge{background:#eee7da;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;color:#5b5240}
+img.thumb{width:100%;border-radius:10px;display:block}
+</style></head><body>
+<script src="nav.js"></script>
+<script src="lib.js"></script>
+<main>
+<div class="panel">
+ <h1 id="h1">المكتبة</h1>
+ <div class="note" id="sub">كل حاجة عملتها محفوظة هنا على متصفحك.</div>
+ <div class="bar">
+  <button id="exp">تصدير ملف</button>
+  <button id="imp" class="ghost">استيراد ملف</button>
+  <button id="clr" class="ghost">مسح الكل</button>
+  <input id="file" type="file" accept="application/json" style="display:none">
+ </div>
+ <div class="note" id="count"></div>
+</div>
+<div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const LANG=q.get("lang")==="en"?"en":"ar";
+const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
+en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
+const t=T[LANG];
+document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+$("h1").textContent=t.h1;$("sub").textContent=t.sub;$("exp").textContent=t.exp;$("imp").textContent=t.imp;$("clr").textContent=t.clr;
+function fmt(ts){const d=new Date(ts);return d.toLocaleDateString(LANG==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(LANG==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"})}
+function textOf(it){if(it.text)return it.text;if(it.data){if(Array.isArray(it.data))return it.data.map(x=>x[0]+":\n"+x[1]).join("\n\n");return Object.values(it.data).join("\n\n")}return ""}
+function copyBtn(txt){const b=document.createElement("button");b.className="sm ghost";b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){}b.textContent=t.copied};return b}
+function draw(){
+ const items=COS_LIB.all();$("count").textContent=items.length?items.length+" "+t.n:"";
+ $("list").innerHTML="";
+ if(!items.length){const p=document.createElement("div");p.className="panel";p.innerHTML='<div class="note">'+t.empty+'</div>';$("list").appendChild(p);return}
+ for(const it of items){
+  const p=document.createElement("div");p.className="panel";
+  const h=document.createElement("h3");h.textContent=it.title||t.types[it.type]||t.types.other;
+  const m=document.createElement("div");m.className="meta";
+  const b=document.createElement("span");b.className="badge";b.textContent=t.types[it.type]||t.types.other;
+  const d=document.createElement("span");d.textContent=fmt(it.ts);
+  m.append(b,d);if(it.brand)m.append(Object.assign(document.createElement("span"),{textContent:it.brand}));
+  p.append(h,m);
+  if(it.img){const im=document.createElement("img");im.className="thumb";im.src=it.img;im.alt="";p.appendChild(im)}
+  const txt=textOf(it);
+  if(txt){const d2=document.createElement("div");d2.className="post";d2.textContent=txt;p.appendChild(d2)}
+  const bar=document.createElement("div");bar.className="bar";
+  if(txt)bar.appendChild(copyBtn(txt));
+  const del=document.createElement("button");del.className="sm ghost";del.textContent=t.del;del.onclick=()=>{COS_LIB.del(it.id);draw()};bar.appendChild(del);
+  p.appendChild(bar);$("list").appendChild(p);
+ }
+}
+$("exp").onclick=()=>{const a=COS_LIB.all();const blob=new Blob([JSON.stringify({app:"creator-os",version:1,items:a},null,1)],{type:"application/json"});const u=URL.createObjectURL(blob);const x=document.createElement("a");x.href=u;x.download="creator-os-library-"+new Date().toISOString().slice(0,10)+".json";x.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;try{const j=JSON.parse(await f.text());const inc=Array.isArray(j)?j:j.items;if(!Array.isArray(inc))throw 0;const cur=COS_LIB.all();const ids=new Set(cur.map(x=>x.id));const merged=cur.concat(inc.filter(x=>x&&x.id&&!ids.has(x.id)));COS_LIB.replace(merged);draw()}catch(e){alert("bad file")}finally{$("file").value=""}};
+$("clr").onclick=()=>{if(confirm(t.confirm)){COS_LIB.clear();draw()}};
+draw();
+</script></body></html>
