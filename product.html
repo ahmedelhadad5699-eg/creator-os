@@ -43,7 +43,7 @@ button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;pad
  <div id="copy" hidden></div>
 </section>
 </main>
-<script src="nav.js"></script><script src="brand.js"></script>
+<script src="nav.js"></script><script src="brand.js"></script><script src="lib.js"></script>
 <script>
 "use strict";
 const ASPECTS={square:[1080,1080],story:[1080,1920],wide:[1600,900],facebook:[1200,628]};
@@ -64,8 +64,8 @@ const DICT={
  ar:{bul:(m,s)=>[`الخامة: ${m}`,`المقاس: ${s}`,"شحن لكل المحافظات","ضمان على الصناعة"],cta:"اطلب الآن",cur:"جنيه"},
  en:{bul:(m,s)=>[`Material: ${m}`,`Size: ${s}`,"Nationwide delivery","Workmanship warranty"],cta:"Order now",cur:"EGP"}};
 const UI={
- en:{sub:"Product creatives",priv:"Runs in your browser. Nothing is uploaded.",l_lang:"Language",l_theme:"Style",ad:"Make short ad (6s video)",adrec:"Recording... please wait",addone:"Ad ready",adfail:"This browser cannot record video. Try Chrome.",vdl:"Download video",qa:"Quality check",l_photo:"Product photo",l_title:"Product name",l_mat:"Material",l_size:"Size",l_price:"Price (EGP)",go:"Generate",hint:"Pick a photo, then Generate.",dl:"Download PNG",copy:"Listing copy"},
- ar:{sub:"تصاميم المنتج",priv:"يعمل داخل المتصفح. لا يتم رفع أي شيء.",l_lang:"اللغة",l_theme:"الستايل",ad:"اعمل إعلان فيديو قصير (٦ ثواني)",adrec:"بيتسجل... استنى",addone:"الإعلان جاهز",adfail:"المتصفح ده مش بيسجل فيديو. جرب كروم.",vdl:"تحميل الفيديو",qa:"فحص الجودة",l_photo:"صورة المنتج",l_title:"اسم المنتج",l_mat:"الخامة",l_size:"المقاس",l_price:"السعر (جنيه)",go:"إنشاء",hint:"اختر صورة ثم اضغط إنشاء.",dl:"تحميل PNG",copy:"نص الإعلان"}};
+ en:{sub:"Product creatives",priv:"Runs in your browser. Nothing is uploaded.",l_lang:"Language",l_theme:"Style",ad:"Make short ad (6s video)",adrec:"Recording... please wait",addone:"Ad ready",adfail:"This browser cannot record video. Try Chrome.",vdl:"Download video",qa:"Quality check",l_photo:"Product photo",l_title:"Product name",l_mat:"Material",l_size:"Size",l_price:"Price (EGP)",go:"Generate",hint:"Pick a photo, then Generate.",dl:"Download PNG",copy:"Listing copy",save:"Save to library",saved:"Saved ✓"},
+ ar:{sub:"تصاميم المنتج",priv:"يعمل داخل المتصفح. لا يتم رفع أي شيء.",l_lang:"اللغة",l_theme:"الستايل",ad:"اعمل إعلان فيديو قصير (٦ ثواني)",adrec:"بيتسجل... استنى",addone:"الإعلان جاهز",adfail:"المتصفح ده مش بيسجل فيديو. جرب كروم.",vdl:"تحميل الفيديو",qa:"فحص الجودة",l_photo:"صورة المنتج",l_title:"اسم المنتج",l_mat:"الخامة",l_size:"المقاس",l_price:"السعر (جنيه)",go:"إنشاء",hint:"اختر صورة ثم اضغط إنشاء.",dl:"تحميل PNG",copy:"نص الإعلان",save:"حفظ في المكتبة",saved:"تم الحفظ ✓"}};
 let photoImg=null;const q=new URLSearchParams(location.search);
 
 function listing(lang){
@@ -152,7 +152,9 @@ async function generate(){
   flags[a]={lines:FLAGS.lines,over:FLAGS.over,stacked:FLAGS.stacked};
   const dl=document.createElement("a");dl.className="btn";dl.textContent=t.dl;dl.download=`creative-${a}-${lang}.png`;
   cv.toBlob(b=>{dl.href=URL.createObjectURL(b)});
-  box.append(h,cv,dl);out.append(box);
+  const sv=document.createElement("button");sv.className="btn";sv.textContent=t.save;
+  sv.onclick=()=>{try{const w=720,hh=Math.round(cv.height*w/cv.width);const tmp=document.createElement("canvas");tmp.width=w;tmp.height=hh;tmp.getContext("2d").drawImage(cv,0,0,w,hh);const img=tmp.toDataURL("image/jpeg",0.72);const ok=COS_LIB.save({type:"scene",title:l.title,brand:(window.COS_BRAND&&COS_BRAND.name)||"",img:img});sv.textContent=ok?t.saved:t.save}catch(e){}};
+  box.append(h,cv,dl,sv);out.append(box);
  }
  if(q.get("only")){const c=document.getElementById("cv-"+q.get("only"));document.body.innerHTML="";document.body.style.margin=0;c.style.width=c.width+"px";document.body.append(c);return}
  showQA(lang,flags);
