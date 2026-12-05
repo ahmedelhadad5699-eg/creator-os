@@ -47,6 +47,7 @@ $("h1").textContent=t.h1;$("sub").textContent=t.sub;$("exp").textContent=t.exp;$
 function fmt(ts){const d=new Date(ts);return d.toLocaleDateString(LANG==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(LANG==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"})}
 function textOf(it){if(it.text)return it.text;if(it.data){if(Array.isArray(it.data))return it.data.map(x=>x[0]+":\n"+x[1]).join("\n\n");return Object.values(it.data).join("\n\n")}return ""}
 function copyBtn(txt){const b=document.createElement("button");b.className="sm ghost";b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){}b.textContent=t.copied};return b}
+function groupOf(x){return (x.proj&&x.proj.trim())||""}
 function draw(){
  const all=COS_LIB.all();const items=cur==="all"?all:all.filter(x=>x.type===cur);
  $("count").textContent=all.length?all.length+" "+t.n:"";
@@ -57,7 +58,18 @@ function draw(){
  for(const ty of types)mk(ty,t.types[ty]||t.types.other);
  $("list").innerHTML="";
  if(!items.length){const p=document.createElement("div");p.className="panel";p.innerHTML='<div class="note">'+t.empty+'</div>';$("list").appendChild(p);return}
- for(const it of items){
+ const groups=new Map();
+ for(const it of items){const k=groupOf(it)||"__none";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
+ const keys=[...groups.keys()].sort((a,b)=>a==="__none"?1:b==="__none"?-1:a.localeCompare(b));
+ for(const k of keys){
+  const g=groups.get(k);
+  const head=document.createElement("div");head.className="panel";
+  const ht=document.createElement("h3");ht.textContent=k==="__none"?(LANG==="ar"?"بدون مشروع":"No project"):k;
+  const hm=document.createElement("div");hm.className="meta";hm.textContent=g.length+" "+(LANG==="ar"?"أصل":"assets");
+  const gb=document.createElement("button");gb.className="sm";gb.textContent=LANG==="ar"?"تصدير الحزمة":"Export pack";
+  gb.onclick=()=>{const blob=new Blob([JSON.stringify({app:"creator-os",kind:"campaign-pack",project:k==="__none"?"":k,exported:new Date().toISOString(),items:g},null,1)],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="pack-"+(k==="__none"?"assets":k).replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,40)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+  head.append(ht,hm,gb);$("list").appendChild(head);
+  for(const it of g){
   const p=document.createElement("div");p.className="panel";
   const h=document.createElement("h3");h.textContent=it.title||t.types[it.type]||t.types.other;
   const m=document.createElement("div");m.className="meta";
@@ -72,6 +84,7 @@ function draw(){
   if(txt)bar.appendChild(copyBtn(txt));
   const del=document.createElement("button");del.className="sm ghost";del.textContent=t.del;del.onclick=()=>{COS_LIB.del(it.id);draw()};bar.appendChild(del);
   p.appendChild(bar);$("list").appendChild(p);
+  }
  }
 }
 $("exp").onclick=()=>{const a=COS_LIB.all();const blob=new Blob([JSON.stringify({app:"creator-os",version:1,items:a},null,1)],{type:"application/json"});const u=URL.createObjectURL(blob);const x=document.createElement("a");x.href=u;x.download="creator-os-library-"+new Date().toISOString().slice(0,10)+".json";x.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};

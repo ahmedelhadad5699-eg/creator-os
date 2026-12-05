@@ -43,7 +43,7 @@ function posts(){const l=lg(),t=T[l],n=$("name").value.trim(),f=$("feat").value.
  return [["Facebook",fb],["Instagram",ig],["TikTok",tk]]}
 function render(items){const t=T[lg()];$("out").innerHTML="";for(const [n,s] of items){const p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const d=document.createElement("div");d.className="post";d.textContent=s;const b=document.createElement("button");b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(s)}catch(e){const r=document.createRange();r.selectNodeContents(d);const z=getSelection();z.removeAllRanges();z.addRange(r);document.execCommand("copy")}b.textContent=t.copied};p.append(h,d,b);$("out").appendChild(p)}
  const sv=document.createElement("button");sv.textContent=t.save;sv.style.background="#1e2230";
- sv.onclick=()=>{const ok=COS_LIB.save({type:"captions",lang:lg(),title:$("name").value.trim()||t.types_cap,data:items});sv.textContent=ok?t.saved:t.save};
+ sv.onclick=()=>{const ok=COS_LIB.save({type:"captions",proj:$("name").value.trim(),lang:lg(),title:$("name").value.trim()||t.types_cap,data:items});sv.textContent=ok?t.saved:t.save};
  $("out").appendChild(sv);}
 $("go").onclick=()=>{$("msg").textContent="";render(posts())};
 const AI="https://chnmliptuefemqfkdvsc.supabase.co/functions/v1/captions";

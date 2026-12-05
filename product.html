@@ -153,7 +153,7 @@ async function generate(){
   const dl=document.createElement("a");dl.className="btn";dl.textContent=t.dl;dl.download=`creative-${a}-${lang}.png`;
   cv.toBlob(b=>{dl.href=URL.createObjectURL(b)});
   const sv=document.createElement("button");sv.className="btn";sv.textContent=t.save;
-  sv.onclick=()=>{try{const w=720,hh=Math.round(cv.height*w/cv.width);const tmp=document.createElement("canvas");tmp.width=w;tmp.height=hh;tmp.getContext("2d").drawImage(cv,0,0,w,hh);const img=tmp.toDataURL("image/jpeg",0.72);const ok=COS_LIB.save({type:"scene",title:l.title,brand:(window.COS_BRAND&&COS_BRAND.name)||"",img:img});sv.textContent=ok?t.saved:t.save}catch(e){}};
+  sv.onclick=()=>{try{const w=720,hh=Math.round(cv.height*w/cv.width);const tmp=document.createElement("canvas");tmp.width=w;tmp.height=hh;tmp.getContext("2d").drawImage(cv,0,0,w,hh);const img=tmp.toDataURL("image/jpeg",0.72);const ok=COS_LIB.save({type:"scene",proj:l.title,title:l.title,brand:(window.COS_BRAND&&COS_BRAND.name)||"",img:img});sv.textContent=ok?t.saved:t.save}catch(e){}};
   box.append(h,cv,dl,sv);out.append(box);
  }
  if(q.get("only")){const c=document.getElementById("cv-"+q.get("only"));document.body.innerHTML="";document.body.style.margin=0;c.style.width=c.width+"px";document.body.append(c);return}

@@ -52,7 +52,7 @@ function render(W,H,ar){const c=document.createElement("canvas");c.width=W;c.hei
 $("go").onclick=()=>{if(!img){$("st").textContent=T[lg()].need;return}const ar=lg()==="ar";$("out").innerHTML="";window.__th=[];
  for(const [n,W,H] of SZ){const c=render(W,H,ar),p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const a=document.createElement("a");a.className="btn";a.textContent=T[lg()].dl;a.download=n.split(" ")[0].toLowerCase()+".png";c.toBlob(b=>{a.href=URL.createObjectURL(b)});p.append(h,c,a);
  const sv=document.createElement("button");sv.className="btn";sv.textContent=T[lg()].save;
- sv.onclick=()=>{try{const w=720,hh=Math.round(c.height*w/c.width);const tmp=document.createElement("canvas");tmp.width=w;tmp.height=hh;tmp.getContext("2d").drawImage(c,0,0,w,hh);const img=tmp.toDataURL("image/jpeg",0.72);const ok=COS_LIB.save({type:"thumb",title:(document.getElementById("head")||{}).value||n,brand:(window.COS_BRAND&&COS_BRAND.name)||"",img:img});sv.textContent=ok?T[lg()].saved:T[lg()].save}catch(e){}};
+ sv.onclick=()=>{try{const w=720,hh=Math.round(c.height*w/c.width);const tmp=document.createElement("canvas");tmp.width=w;tmp.height=hh;tmp.getContext("2d").drawImage(c,0,0,w,hh);const img=tmp.toDataURL("image/jpeg",0.72);const ok=COS_LIB.save({type:"thumb",proj:(document.getElementById("head")||{}).value||n,title:(document.getElementById("head")||{}).value||n,brand:(window.COS_BRAND&&COS_BRAND.name)||"",img:img});sv.textContent=ok?T[lg()].saved:T[lg()].save}catch(e){}};
  p.appendChild(sv);$("out").appendChild(p);window.__th.push([W,H])}
  $("st").textContent=T[lg()].done};
 </script></body></html>
