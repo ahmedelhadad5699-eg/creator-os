@@ -11,7 +11,7 @@ input,select{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px
 button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 button:disabled{opacity:.5}.note{font-size:12px;color:var(--muted)}h3{margin:0;font-size:13px;color:var(--muted)}canvas{width:100%;height:auto;border-radius:10px;background:#eee}
 </style></head><body>
-<script src="nav.js"></script><script src="brand.js"></script>
+<script src="nav.js"></script><script src="brand.js"></script><script src="lib.js"></script>
 <main>
 <div class="panel">
  <label><span id="l_lang">Language</span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
@@ -25,7 +25,7 @@ button:disabled{opacity:.5}.note{font-size:12px;color:var(--muted)}h3{margin:0;f
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const T={ar:{l_lang:"اللغة",l_photo:"صورة المنتج",l_head:"العنوان",l_badge:"شارة (السعر أو العرض، اختياري)",go:"اعمل الصور المصغرة",dl:"تحميل PNG",need:"اختار صورة الأول",done:"جاهز",priv:"يعمل في متصفحك. لا يتم رفع أي شيء."},en:{l_lang:"Language",l_photo:"Product photo",l_head:"Headline",l_badge:"Badge (price or offer, optional)",go:"Make thumbnails",dl:"Download PNG",need:"Pick a photo first",done:"Ready",priv:"Runs in your browser. Nothing is uploaded."}};
+const T={ar:{l_lang:"اللغة",l_photo:"صورة المنتج",l_head:"العنوان",l_badge:"شارة (السعر أو العرض، اختياري)",go:"اعمل الصور المصغرة",dl:"تحميل PNG",need:"اختار صورة الأول",done:"جاهز",priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",save:"حفظ في المكتبة",saved:"تم الحفظ ✓"},en:{l_lang:"Language",l_photo:"Product photo",l_head:"Headline",l_badge:"Badge (price or offer, optional)",go:"Make thumbnails",dl:"Download PNG",need:"Pick a photo first",done:"Ready",priv:"Runs in your browser. Nothing is uploaded.",save:"Save to library",saved:"Saved ✓"}};
 const D={ar:{head:"سرير أطفال خشب طبيعي",badge:"4500 جنيه"},en:{head:"Solid wood baby crib",badge:"4500 EGP"}};
 const SZ=[["YouTube 1280x720",1280,720],["Facebook cover 1640x624",1640,624],["Instagram post 1080x1350",1080,1350],["TikTok / Story cover 1080x1920",1080,1920]];
 const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
@@ -50,6 +50,9 @@ function render(W,H,ar){const c=document.createElement("canvas");c.width=W;c.hei
  if($("badge").value){x.font=`800 ${fs*.8}px "Noto Sans","Noto Sans Arabic",Arial,sans-serif`;const bw=x.measureText($("badge").value).width+fs*.9;x.fillStyle=(window.COS_BRAND.color||"#e4572e");x.beginPath();x.roundRect(ar?tx-bw:tx,y,bw,bh,bh/2);x.fill();x.fillStyle="#fff";x.textAlign="center";x.fillText($("badge").value,(ar?tx-bw:tx)+bw/2,y+(bh-fs*.8*1.2)/2)}
  brandMark(x,W,H,ar,fs);return c}
 $("go").onclick=()=>{if(!img){$("st").textContent=T[lg()].need;return}const ar=lg()==="ar";$("out").innerHTML="";window.__th=[];
- for(const [n,W,H] of SZ){const c=render(W,H,ar),p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const a=document.createElement("a");a.className="btn";a.textContent=T[lg()].dl;a.download=n.split(" ")[0].toLowerCase()+".png";c.toBlob(b=>{a.href=URL.createObjectURL(b)});p.append(h,c,a);$("out").appendChild(p);window.__th.push([W,H])}
+ for(const [n,W,H] of SZ){const c=render(W,H,ar),p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const a=document.createElement("a");a.className="btn";a.textContent=T[lg()].dl;a.download=n.split(" ")[0].toLowerCase()+".png";c.toBlob(b=>{a.href=URL.createObjectURL(b)});p.append(h,c,a);
+ const sv=document.createElement("button");sv.className="btn";sv.textContent=T[lg()].save;
+ sv.onclick=()=>{try{const w=720,hh=Math.round(c.height*w/c.width);const tmp=document.createElement("canvas");tmp.width=w;tmp.height=hh;tmp.getContext("2d").drawImage(c,0,0,w,hh);const img=tmp.toDataURL("image/jpeg",0.72);const ok=COS_LIB.save({type:"thumb",title:(document.getElementById("head")||{}).value||n,brand:(window.COS_BRAND&&COS_BRAND.name)||"",img:img});sv.textContent=ok?T[lg()].saved:T[lg()].save}catch(e){}};
+ p.appendChild(sv);$("out").appendChild(p);window.__th.push([W,H])}
  $("st").textContent=T[lg()].done};
 </script></body></html>
