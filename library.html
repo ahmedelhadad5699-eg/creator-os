@@ -30,6 +30,7 @@ img.thumb{width:100%;border-radius:10px;display:block}
   <input id="file" type="file" accept="application/json" style="display:none">
  </div>
  <div class="note" id="count"></div>
+ <div class="bar" id="filters"></div>
 </div>
 <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
 </main>
@@ -40,14 +41,20 @@ const q=new URLSearchParams(location.search);
 const LANG=q.get("lang")==="en"?"en":"ar";
 const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
 en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
-const t=T[LANG];
+const t=T[LANG];let cur="all";
 document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
 $("h1").textContent=t.h1;$("sub").textContent=t.sub;$("exp").textContent=t.exp;$("imp").textContent=t.imp;$("clr").textContent=t.clr;
 function fmt(ts){const d=new Date(ts);return d.toLocaleDateString(LANG==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(LANG==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit"})}
 function textOf(it){if(it.text)return it.text;if(it.data){if(Array.isArray(it.data))return it.data.map(x=>x[0]+":\n"+x[1]).join("\n\n");return Object.values(it.data).join("\n\n")}return ""}
 function copyBtn(txt){const b=document.createElement("button");b.className="sm ghost";b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){}b.textContent=t.copied};return b}
 function draw(){
- const items=COS_LIB.all();$("count").textContent=items.length?items.length+" "+t.n:"";
+ const all=COS_LIB.all();const items=cur==="all"?all:all.filter(x=>x.type===cur);
+ $("count").textContent=all.length?all.length+" "+t.n:"";
+ const f=$("filters");f.innerHTML="";
+ const types=[...new Set(all.map(x=>x.type))];
+ const mk=(k,label)=>{const b=document.createElement("button");b.className="sm"+(cur===k?"":" ghost");b.textContent=label;b.onclick=()=>{cur=k;draw()};f.appendChild(b)};
+ mk("all",LANG==="ar"?"الكل":"All");
+ for(const ty of types)mk(ty,t.types[ty]||t.types.other);
  $("list").innerHTML="";
  if(!items.length){const p=document.createElement("div");p.className="panel";p.innerHTML='<div class="note">'+t.empty+'</div>';$("list").appendChild(p);return}
  for(const it of items){

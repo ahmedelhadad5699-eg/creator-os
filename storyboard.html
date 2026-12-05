@@ -15,7 +15,7 @@ button.alt{background:#1e2230}button:disabled{opacity:.5}
 .note{font-size:12px;color:var(--muted)}canvas{width:100%;height:auto;border-radius:12px;background:#eee}
 #shots canvas{box-shadow:0 2px 10px #0002}#vo{white-space:pre-wrap;font-size:14px}
 </style></head><body>
-<script src="nav.js"></script><script src="brand.js"></script>
+<script src="nav.js"></script><script src="brand.js"></script><script src="lib.js"></script>
 <header><h1>Storyboard <span class="note" id="priv">Runs in your browser. Nothing is uploaded.</span></h1></header>
 <main>
 <div class="panel">
@@ -31,8 +31,8 @@ button.alt{background:#1e2230}button:disabled{opacity:.5}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const T={ar:{l_lang:"اللغة",l_photo:"صورة المنتج",l_title:"اسم المنتج",l_price:"السعر (جنيه)",l_lines:"التعليق الصوتي، سطر لكل لقطة (٦ أسطر)",go:"اعمل الستوري بورد",dl:"تحميل PNG",say:"اسمع التعليق الصوتي",need:"اختار صورة الأول",done:"جاهز",head:"ستوري بورد إعلان",price:"جنيه",shots:["لقطة عامة","قريبة: الزاوية العلوية","قريبة: التفاصيل","لقطة من الجنب","قريبة: الخامة","الختام"],priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",nosay:"المتصفح لا يدعم القراءة بالصوت"},
- en:{l_lang:"Language",l_photo:"Product photo",l_title:"Product name",l_price:"Price (EGP)",l_lines:"Voiceover, one line per shot (6 lines)",go:"Make storyboard",dl:"Download PNG",say:"Read voiceover aloud",need:"Pick a photo first",done:"Ready",head:"Commercial storyboard",price:"EGP",shots:["Wide shot","Close-up: top corner","Close-up: detail","Side angle","Close-up: material","Closing shot"],priv:"Runs in your browser. Nothing is uploaded.",nosay:"This browser cannot read text aloud"}};
+const T={ar:{l_lang:"اللغة",l_photo:"صورة المنتج",l_title:"اسم المنتج",l_price:"السعر (جنيه)",l_lines:"التعليق الصوتي، سطر لكل لقطة (٦ أسطر)",go:"اعمل الستوري بورد",dl:"تحميل PNG",say:"اسمع التعليق الصوتي",need:"اختار صورة الأول",done:"جاهز",head:"ستوري بورد إعلان",price:"جنيه",shots:["لقطة عامة","قريبة: الزاوية العلوية","قريبة: التفاصيل","لقطة من الجنب","قريبة: الخامة","الختام"],priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",nosay:"المتصفح لا يدعم القراءة بالصوت",save:"حفظ في المكتبة",saved:"تم الحفظ ✓"},
+ en:{l_lang:"Language",l_photo:"Product photo",l_title:"Product name",l_price:"Price (EGP)",l_lines:"Voiceover, one line per shot (6 lines)",go:"Make storyboard",dl:"Download PNG",say:"Read voiceover aloud",need:"Pick a photo first",done:"Ready",head:"Commercial storyboard",price:"EGP",shots:["Wide shot","Close-up: top corner","Close-up: detail","Side angle","Close-up: material","Closing shot"],priv:"Runs in your browser. Nothing is uploaded.",nosay:"This browser cannot read text aloud",save:"Save to library",saved:"Saved ✓"}};
 const D={ar:{title:"سرير أطفال خشب",lines:"نوم هادي لطفلك بيبدأ من هنا\nخشب طبيعي مقاوم للخدش\nتفاصيل متقنة وحواف ناعمة\nمقاس ١٢٠ في ٦٠ سم يناسب أي أوضاع\nصناعة مصرية بضمان\nاطلب الآن وهنوصله لحد بابك"},en:{title:"Wooden baby crib",lines:"Peaceful sleep starts here\nSolid natural wood, scratch resistant\nFine details and smooth edges\nSize 120 x 60 cm fits any room\nMade with a workmanship warranty\nOrder now, delivered to your door"}};
 const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
 function lg(){return $("lang").value}
@@ -62,6 +62,8 @@ function draw(){const l=lg(),t=T[l],ar=l==="ar",W=1800,pw=540,g=30,m=60,ph=540,t
  for(let i=0;i<6;i++){const col=ar?2-i%3:i%3,row=Math.floor(i/3);panel(x,m+col*(pw+g),230+row*(ph+th+g),i,lines,ar,t)}
  return c}
 $("go").onclick=()=>{if(!img){$("st").textContent=T[lg()].need;return}
- const c=draw();cards();c.toBlob(b=>{$("dl").href=URL.createObjectURL(b);$("outp").hidden=false;$("vo").textContent=$("lines").value;$("st").textContent=T[lg()].done+" \u2066("+c.width+"x"+c.height+")\u2069";window.__sb={w:c.width,h:c.height,size:b.size}})};
+ const c=draw();cards();c.toBlob(b=>{$("dl").href=URL.createObjectURL(b);$("outp").hidden=false;$("vo").textContent=$("lines").value;$("st").textContent=T[lg()].done+" \u2066("+c.width+"x"+c.height+")\u2069";window.__sb={w:c.width,h:c.height,size:b.size}
+  let sv=document.getElementById("sv");if(!sv){sv=document.createElement("button");sv.id="sv";sv.className="alt";sv.type="button";$("dl").after(sv)}
+  sv.textContent=T[lg()].save;sv.onclick=()=>{try{const w=720,hh=Math.round(c.height*w/c.width);const tmp=document.createElement("canvas");tmp.width=w;tmp.height=hh;tmp.getContext("2d").drawImage(c,0,0,w,hh);const ok=COS_LIB.save({type:"story",title:(document.getElementById("title")||{}).value||"",brand:(window.COS_BRAND&&COS_BRAND.name)||"",img:tmp.toDataURL("image/jpeg",0.72)});sv.textContent=ok?T[lg()].saved:T[lg()].save}catch(e){}}})};
 $("say").onclick=()=>{if(!window.speechSynthesis){$("st").textContent=T[lg()].nosay;return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($("lines").value.replace(/\n/g,". "));u.lang=lg()==="ar"?"ar-EG":"en-US";speechSynthesis.speak(u)};
 </script></body></html>
