@@ -8,9 +8,22 @@ body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial
 a.t{display:block;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001;color:inherit;text-decoration:none}
 a.t h2{margin:0 0 4px;font-size:18px}a.t p{margin:0 0 10px;color:#666c7e;font-size:14px}a.t span{display:inline-block;background:#e4572e;color:#fff;border-radius:999px;padding:7px 16px;font-weight:700;font-size:14px}
 .note{max-width:760px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:#666c7e}
+.card{max-width:760px;margin:12px auto 0;padding:0 20px}.card>div{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+.card label{font-size:13px;color:#666c7e;display:flex;flex-direction:column;gap:4px}.card input,.card textarea{font:inherit;padding:8px;border:1px solid #d9d1c2;border-radius:8px}
+.card button{background:#e4572e;color:#fff;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}.card button.g{background:#fff;color:#1e2230;border:1px solid #d9d1c2}
+.guide ol{margin:0;padding-inline-start:20px;line-height:1.8;font-size:14px}.guide h2{margin:0;font-size:17px}.ok{font-size:13px;color:#2a7a3b}
 </style></head><body>
 <script src="nav.js"></script>
+<script src="cur.js"></script>
 <div class="hero"><h1>AI Creator OS</h1><p>Turn one product photo into ads, clips and a storyboard. Free. Runs in your browser, nothing is uploaded.<br>حوّل صورة منتج واحدة إلى إعلانات وفيديوهات وستوري بورد. مجاني، ويعمل في المتصفح بدون رفع أي شيء.</p></div>
+<div class="card guide" id="guide" hidden><div><h2>ابدأ من هنا · Start here</h2>
+<ol><li>اكتب اسم المنتج وسعره تحت. Enter the product name and price below.</li><li>افتح أي أداة، البيانات هتتملي لوحدها (الصورة تختارها مرة في كل أداة). Open any tool, the text is pre-filled (pick the photo once per tool).</li><li>احفظ كل نتيجة في المكتبة، وبعدين صدّر حزمة المنتج كاملة في ملف واحد. Save each result to the Library, then export the whole product as one file.</li></ol>
+<button class="g" id="gx">تمام · Got it</button></div></div>
+<div class="card"><div><h2 id="ph">منتجك · Your product</h2>
+<label>اسم المنتج · Name<input id="cn" placeholder="سرير خشبي للأطفال"></label>
+<label>السعر · Price<input id="cp" placeholder="3500"></label>
+<label>المميزات، سطر لكل ميزة · Features, one per line<textarea id="cf" rows="3" placeholder="خشب موسكي&#10;درج تخزين"></textarea></label>
+<button id="cs">احفظ واستخدمه في كل الأدوات · Use in all tools</button><span class="ok" id="cm"></span></div></div>
 <div class="grid">
 <a class="t" href="product.html"><h2>Product creatives · صور المنتجات</h2><p>4 ad formats, 4 styles, quality check, 6 second video ad. Arabic and English.</p><span>Open · افتح</span></a>
 <a class="t" href="social.html"><h2>Social clips · مقاطع السوشيال</h2><p>2 to 6 photos into a Reels / TikTok / Shorts clip with hook, captions and closing card.</p><span>Open · افتح</span></a>
@@ -20,4 +33,12 @@ a.t h2{margin:0 0 4px;font-size:18px}a.t p{margin:0 0 10px;color:#666c7e;font-si
 <a class="t" href="brand.html"><h2>Brand kit · البراند</h2><p>Save your logo, colour and page name once. Thumbnails, storyboard and product images use them.</p><span>Open · افتح</span></a>
 </div>
 <div class="note">Files are processed on your device. Videos are silent. · الملفات تتم معالجتها على جهازك والفيديوهات بدون صوت.</div>
+<script>
+(function(){var $=function(i){return document.getElementById(i)};
+if(!localStorage.getItem("cos_seen"))$("guide").hidden=false;
+$("gx").onclick=function(){try{localStorage.setItem("cos_seen","1")}catch(e){}$("guide").hidden=true};
+var c=COS_CUR.get();if(c){$("cn").value=c.name||"";$("cp").value=c.price||"";$("cf").value=c.feat||"";$("cm").textContent="✓ "+c.name}
+$("cs").onclick=function(){var n=$("cn").value.trim();if(!n){$("cm").textContent="اكتب اسم المنتج · name needed";return}
+COS_CUR.set({name:n,price:$("cp").value.trim(),feat:$("cf").value.trim()});$("cm").textContent="✓ تم، افتح أي أداة · saved, open any tool"}})();
+</script>
 </body></html>
