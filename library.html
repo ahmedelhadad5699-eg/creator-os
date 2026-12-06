@@ -18,6 +18,7 @@ h1{font-size:20px;margin:0}h3{margin:0;font-size:15px}
 img.thumb{width:100%;border-radius:10px;display:block}
 </style></head><body>
 <script src="nav.js"></script>
+<script src="compat.js"></script>
 <script src="lib.js"></script>
 <main>
 <div class="panel">
@@ -39,8 +40,8 @@ img.thumb{width:100%;border-radius:10px;display:block}
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
 const LANG=q.get("lang")==="en"?"en":"ar";
-const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",packing:"بنجهز الحزمة...",packed:"تم التنزيل",packfail:"مقدرناش نصدّر",missing:"الملف مش موجود على المتصفح ده",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
-en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",packing:"Packing...",packed:"Downloaded",packfail:"Export failed",missing:"File missing on this browser",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
+const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",packing:"بنجهز الحزمة...",packed:"تم التنزيل",packfail:"مقدرناش نصدّر",missing:"الملف مش موجود على المتصفح ده",oldzip:"الملف ده مضغوط بصيغة المتصفح ده مش بيفكها. استخدم ملف التصدير من نفس المتصفح أو حدّثه.",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
+en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",packing:"Packing...",packed:"Downloaded",packfail:"Export failed",missing:"File missing on this browser",oldzip:"This browser cannot unpack that zip. Use an export from the same browser, or update the browser.",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
 const t=T[LANG];let cur="all";
 document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
 $("h1").textContent=t.h1;$("sub").textContent=t.sub;$("exp").textContent=t.exp;$("imp").textContent=t.imp;$("clr").textContent=t.clr;
@@ -98,7 +99,7 @@ $("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;const nm=$(
  if(/\.zip$/i.test(f.name)||f.type==="application/zip"){inc=await COS_LIB.unpack(f)}
  else{const j=JSON.parse(await f.text());inc=Array.isArray(j)?j:j.items;if(!Array.isArray(inc))throw 0}
  const added=COS_LIB.merge(inc);nm.textContent=(added||0)+" "+(LANG==="ar"?"اتضاف من الملف":"imported");draw();
-}catch(e){alert(LANG==="ar"?"الملف مش سليم":"bad file")}finally{$("file").value=""}};
+}catch(e){alert(e&&e.message==="needs-inflate"?t.oldzip:(LANG==="ar"?"الملف مش سليم":"bad file"))}finally{$("file").value=""}};
 $("clr").onclick=()=>{if(confirm(t.confirm)){COS_LIB.clear();draw()}};
 draw();
 </script></body></html>

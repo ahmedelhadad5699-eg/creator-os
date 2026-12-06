@@ -35,21 +35,22 @@ video{width:100%;max-height:70vh;background:#000;border-radius:10px}
  <label><span id="l_proj">Project</span><input id="proj" placeholder="bed-120"></label>
  <button id="go" disabled>Make clip</button><span class="note" id="st"></span>
 </div>
-<div class="panel" id="outp" hidden><video id="vid" controls playsinline muted></video><div class="row"><a class="btn" id="dl" download>Download video</a><button id="sv">Save to library</button></div><span class="note" id="svs"></span></div>
+<div class="panel" id="outp" hidden><video id="vid" controls playsinline muted></video><div class="row"><a class="btn" id="dl" download>Download video</a><button id="sv">Save to library</button></div><div class="note" id="iph"></div><span class="note" id="svs"></span></div>
 </main>
 <script src="nav.js"></script>
+<script src="compat.js"></script>
 <script src="cur.js"></script>
 <script src="lib.js"></script>
 <script>
 "use strict";
-const T={ar:{sub:"مقاطع السوشيال",priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",l_lang:"اللغة",l_photos:"الصور (٢ إلى ٦)",l_hook:"الجملة الأولى",l_caps:"تعليق لكل صورة، سطر لكل صورة",l_cta:"الجملة الأخيرة",l_fmt:"الشكل",l_sec:"ثواني لكل صورة",go:"اعمل الفيديو",need:"اختار صورتين على الأقل",rec:"جاري التسجيل... ",done:"الفيديو جاهز",dl:"تحميل الفيديو",nosup:"المتصفح لا يدعم تسجيل الفيديو",l_proj:"المشروع",sv:"حفظ في المكتبة",saving:"بنحفظ...",saved:"محفوظ في المكتبة",savefail:"مقدرناش نحفظ"},
- en:{sub:"Social clips",priv:"Runs in your browser. Nothing is uploaded.",l_lang:"Language",l_photos:"Photos (2 to 6)",l_hook:"Hook (first line)",l_caps:"Captions, one line per photo",l_cta:"Closing line",l_fmt:"Format",l_sec:"Seconds per photo",go:"Make clip",need:"Pick at least 2 photos",rec:"Recording... ",done:"Clip ready",dl:"Download video",nosup:"This browser cannot record video",l_proj:"Project",sv:"Save to library",saving:"Saving...",saved:"Saved to library",savefail:"Could not save"}};
+const T={ar:{sub:"مقاطع السوشيال",priv:"يعمل في متصفحك. لا يتم رفع أي شيء.",l_lang:"اللغة",l_photos:"الصور (٢ إلى ٦)",l_hook:"الجملة الأولى",l_caps:"تعليق لكل صورة، سطر لكل صورة",l_cta:"الجملة الأخيرة",l_fmt:"الشكل",l_sec:"ثواني لكل صورة",go:"اعمل الفيديو",need:"اختار صورتين على الأقل",rec:"جاري التسجيل... ",done:"الفيديو جاهز",dl:"تحميل الفيديو",nosup:"المتصفح لا يدعم تسجيل الفيديو",iph:"لو التحميل مش بيبدأ على الآيفون: اضغط مطولاً على الفيديو واختار حفظ.",idbfail:"التخزين مقفول في المتصفح ده (تصفح خاص أو مساحة ممتلئة). افتح نافذة عادية وجرب تاني.",l_proj:"المشروع",sv:"حفظ في المكتبة",saving:"بنحفظ...",saved:"محفوظ في المكتبة",savefail:"مقدرناش نحفظ"},
+ en:{sub:"Social clips",priv:"Runs in your browser. Nothing is uploaded.",l_lang:"Language",l_photos:"Photos (2 to 6)",l_hook:"Hook (first line)",l_caps:"Captions, one line per photo",l_cta:"Closing line",l_fmt:"Format",l_sec:"Seconds per photo",go:"Make clip",need:"Pick at least 2 photos",rec:"Recording... ",done:"Clip ready",dl:"Download video",nosup:"This browser cannot record video",iph:"If download does not start on iPhone: long-press the video and choose Save.",idbfail:"Storage is blocked in this browser (private mode or full disk). Open a normal window and try again.",l_proj:"Project",sv:"Save to library",saving:"Saving...",saved:"Saved to library",savefail:"Could not save"}};
 const D={ar:{hook:"لازم تشوف ده",caps:"خشب طبيعي ١٠٠٪\nمقاس ١٢٠ في ٦٠\nشحن لكل المحافظات",cta:"اطلب الآن"},en:{hook:"You need to see this",caps:"Solid natural wood\nSize 120 x 60 cm\nNationwide delivery",cta:"Order now"}};
 const $=id=>document.getElementById(id);
 let imgs=[];
 function lang(){return $("lang").value}
 function applyLang(reset){const l=lang(),t=T[l];document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
- for(const k of ["sub","priv","l_lang","l_photos","l_hook","l_caps","l_cta","l_fmt","l_sec","l_proj"])$(k).textContent=t[k];$("go").textContent=t.go;$("dl").textContent=t.dl;$("sv").textContent=t.sv;
+ for(const k of ["sub","priv","l_lang","l_photos","l_hook","l_caps","l_cta","l_fmt","l_sec","l_proj","iph"])$(k).textContent=t[k];$("go").textContent=t.go;$("dl").textContent=t.dl;$("sv").textContent=t.sv;
  if(reset){$("hook").value=D[l].hook;$("caps").value=D[l].caps;$("cta").value=D[l].cta}}
 const q=new URLSearchParams(location.search);if(q.get("lang"))$("lang").value=q.get("lang");
 $("lang").onchange=()=>applyLang(true);applyLang(q.get("lang")?true:false);
@@ -74,7 +75,7 @@ function frame(ctx,W,H,t,P){const {sec,hook,caps,cta,ar}=P,n=imgs.length,total=n
  }else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#151823");g.addColorStop(1,"#222737");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const k=ease(lt/.3),sz=W*.1;ctx.save();ctx.globalAlpha=k;ctx.fillStyle="#e4572e";ctx.beginPath();ctx.roundRect(W*.12,H/2-sz*1.2,W*.76,sz*2.4,sz*1.2);ctx.fill();ctx.restore();
   drawText(ctx,W,H,cta,sz*.9,H/2-sz*.55,k,ar,false)}}
-$("go").onclick=async()=>{const t=T[lang()];if(imgs.length<2||!window.MediaRecorder){$("st").textContent=imgs.length<2?t.need:t.nosup;return}
+$("go").onclick=async()=>{const t=T[lang()];if(imgs.length<2||!window.COS_CANREC){$("st").textContent=imgs.length<2?t.need:t.nosup;return}
  const fmt=$("fmt").value,W=1080,H=fmt==="v"?1920:1080,sec=+$("sec").value,n=imgs.length,total=(n+1)*sec;
  const P={sec,hook:$("hook").value,caps:$("caps").value.split("\n").map(s=>s.trim()),cta:$("cta").value,ar:lang()==="ar"};
  const c=document.createElement("canvas");c.width=W;c.height=H;const ctx=c.getContext("2d");
@@ -91,5 +92,5 @@ $("go").onclick=async()=>{const t=T[lang()];if(imgs.length<2||!window.MediaRecor
 $("sv").onclick=async()=>{const t=T[lang()],b=window.__clipBlob;if(!b)return;$("sv").disabled=true;$("sv").textContent=t.saving;
  const proj=$("proj").value.trim(),hook=$("hook").value.trim();
  try{const it=await COS_LIB.save({type:"social",proj:proj,title:(proj||hook||"Social clip"),hook:hook,secs:(window.__clip&&window.__clip.secs)||0,mime:b.type,blob:b});
-  if(!it)throw 0;$("sv").textContent=t.saved;$("svs").textContent=(b.size/1048576).toFixed(1)+" MB"}catch(e){$("sv").textContent=t.savefail;$("sv").disabled=false}};
+  if(!it)throw 0;$("sv").textContent=t.saved;$("svs").textContent=(b.size/1048576).toFixed(1)+" MB"}catch(e){$("sv").textContent=(window.COS_LIB_ERR==="idb")?t.idbfail:t.savefail;$("sv").disabled=false}};
 </script></body></html>

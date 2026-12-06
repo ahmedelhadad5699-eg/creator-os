@@ -44,6 +44,7 @@ button,.btn{background:var(--accent);color:#fff;border:0;border-radius:999px;pad
 </section>
 </main>
 <script src="nav.js"></script>
+<script src="compat.js"></script>
 <script src="cur.js"></script><script src="brand.js"></script><script src="lib.js"></script>
 <script>
 "use strict";
@@ -187,7 +188,7 @@ function showQA(lang,flags){
 }
 async function makeAd(){
  const lang=document.getElementById("lang").value,ar=lang==="ar",l=listing(lang),t=UI[lang],st=document.getElementById("adst"),vid=document.getElementById("vid"),vdl=document.getElementById("vdl");
- if(!photoImg||!window.MediaRecorder){st.textContent=t.adfail;return}
+ if(!photoImg||!window.COS_CANREC){st.textContent=t.adfail;return}
  const mt=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
  if(!mt){st.textContent=t.adfail;return}
  setTheme(document.getElementById("theme").value);

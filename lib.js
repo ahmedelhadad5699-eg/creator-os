@@ -24,7 +24,7 @@ window.COS_LIB=(function(){
       t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);
     }));
   }
-  function put(id,blob){return tx("readwrite",s=>s.put(blob,id)).then(()=>true).catch(()=>false)}
+  function put(id,blob){return tx("readwrite",s=>s.put(blob,id)).then(()=>true).catch(e=>{window.COS_LIB_ERR="idb";return false})}
   function get(id){return tx("readonly",s=>s.get(id)).then(b=>b||null).catch(()=>null)}
   function rm(id){return tx("readwrite",s=>s.delete(id)).then(()=>true).catch(()=>false)}
   function rmAll(){return tx("readwrite",s=>s.clear()).then(()=>true).catch(()=>false)}
@@ -92,6 +92,7 @@ window.COS_LIB=(function(){
         out.push({name:name,method:method,raw:u8.slice(start,start+csize)});
         p+=46+nl+el+cl;
       }
+      if(!window.DecompressionStream&&out.some(x=>x.method!==0))throw new Error("needs-inflate");
       return Promise.all(out.map(x=>x.method===0?{name:x.name,data:x.raw}:inflate(x.raw).then(d=>({name:x.name,data:d}))));
     });
   }
