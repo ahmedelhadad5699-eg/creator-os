@@ -120,6 +120,7 @@ window.COS_LIB=(function(){
     clear:function(){rmAll();try{localStorage.removeItem(K);return true}catch(e){return false}},
     replace:function(arr){return write(Array.isArray(arr)?arr.slice(0,MAX):[])},
     get:function(id){return get(id)},
+    setFile:function(id,blob){return put(id,blob)},
     url:function(id){return get(id).then(b=>b?URL.createObjectURL(b):"")},
     /* one project (or the whole library) as a single .zip: pack.json + files/ */
     pack:function(items,opt){

@@ -20,6 +20,7 @@ img.thumb{width:100%;border-radius:10px;display:block}
 <script src="nav.js"></script>
 <script src="compat.js"></script>
 <script src="lib.js"></script>
+<script src="sync.js"></script>
 <main>
 <div class="panel">
  <h1 id="h1">المكتبة</h1>
@@ -30,6 +31,7 @@ img.thumb{width:100%;border-radius:10px;display:block}
   <button id="clr" class="ghost">مسح الكل</button>
   <input id="file" type="file" accept=".zip,.json,application/zip,application/json" style="display:none">
  </div>
+ <div class="note" id="acct"></div>
  <div class="note" id="count"></div>
  <div class="bar" id="filters"></div>
 </div>
@@ -40,8 +42,8 @@ img.thumb{width:100%;border-radius:10px;display:block}
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
 const LANG=q.get("lang")==="en"?"en":"ar";
-const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",packing:"بنجهز الحزمة...",packed:"تم التنزيل",packfail:"مقدرناش نصدّر",missing:"الملف مش موجود على المتصفح ده",oldzip:"الملف ده مضغوط بصيغة المتصفح ده مش بيفكها. استخدم ملف التصدير من نفس المتصفح أو حدّثه.",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
-en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",packing:"Packing...",packed:"Downloaded",packfail:"Export failed",missing:"File missing on this browser",oldzip:"This browser cannot unpack that zip. Use an export from the same browser, or update the browser.",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
+const T={ar:{h1:"المكتبة",sub:"كل حاجة عملتها محفوظة هنا على متصفحك. اتصدّرها كملف عشان متضيعش.",exp:"تصدير ملف",imp:"استيراد ملف",clr:"مسح الكل",copy:"نسخ",copied:"تم النسخ",del:"حذف",empty:"المكتبة فاضية. اعمل بوست أو كابشن واحفظه من صفحته.",n:"عنصر محفوظ",packing:"بنجهز الحزمة...",packed:"تم التنزيل",packfail:"مقدرناش نصدّر",share:"مشاركة",sharing:"بنجهز الرابط...",shared:"الرابط اتنسخ",sharefail:"لازم تكون داخل بحساب عشان تعمل رابط",acctout:"مش داخل بحساب · الأدوات شغالة، والشغل على الجهاز ده",acctin:"داخل باسم",signin:"سجّل الدخول",syncing:"بنتزامن...",syncfail:"المزامنة مش متاحة دلوقتي",missing:"الملف مش موجود على المتصفح ده",oldzip:"الملف ده مضغوط بصيغة المتصفح ده مش بيفكها. استخدم ملف التصدير من نفس المتصفح أو حدّثه.",confirm:"متأكد إنك عايز تمسح كل حاجة؟",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"}},
+en:{h1:"Library",sub:"Everything you make is saved here in your browser. Export it as a file so nothing is lost.",exp:"Export",imp:"Import",clr:"Clear all",copy:"Copy",copied:"Copied",del:"Delete",empty:"Empty. Make a post or caption and save it from its page.",n:"saved items",packing:"Packing...",packed:"Downloaded",packfail:"Export failed",share:"Share",sharing:"Making link...",shared:"Link copied",sharefail:"Sign in to make a link",acctout:"Not signed in · tools work, work stays on this device",acctin:"Signed in as",signin:"Sign in",syncing:"Syncing...",syncfail:"Sync unavailable right now",missing:"File missing on this browser",oldzip:"This browser cannot unpack that zip. Use an export from the same browser, or update the browser.",confirm:"Delete everything in the library?",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"}}};
 const t=T[LANG];let cur="all";
 document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
 $("h1").textContent=t.h1;$("sub").textContent=t.sub;$("exp").textContent=t.exp;$("imp").textContent=t.imp;$("clr").textContent=t.clr;
@@ -49,6 +51,25 @@ function fmt(ts){const d=new Date(ts);return d.toLocaleDateString(LANG==="ar"?"a
 function textOf(it){if(it.text)return it.text;if(it.data){if(Array.isArray(it.data))return it.data.map(x=>x[0]+":\n"+x[1]).join("\n\n");return Object.values(it.data).join("\n\n")}return ""}
 function copyBtn(txt){const b=document.createElement("button");b.className="sm ghost";b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){}b.textContent=t.copied};return b}
 function groupOf(x){return (x.proj&&x.proj.trim())||""}
+function drawAcct(){
+ const s=COS_SYNC.session(),el=$("acct");
+ el.innerHTML="";
+ if(!s){el.append(document.createTextNode(t.acctout+" · "));
+  const a=document.createElement("a");a.href="account.html?lang="+LANG;a.textContent=t.signin;a.style.cssText="color:var(--accent);font-weight:700;text-decoration:none";el.append(a);return}
+ el.append(document.createTextNode(t.acctin+" "+s.email+" · "));
+ const a=document.createElement("a");a.href="account.html?lang="+LANG;a.textContent=(COS_SYNC.lastSync()?t.synced:t.syncing);a.style.cssText="color:var(--accent);font-weight:700;text-decoration:none";el.append(a);
+}
+function shareGroup(project,items,btn){
+ const s=COS_SYNC.session();
+ if(!s){alert(t.sharefail);location.href="account.html?lang="+LANG;return}
+ const old=btn.textContent;btn.disabled=true;btn.textContent=t.sharing;
+ COS_SYNC.sharePack(project==="__none"?"":project,items).then(pid=>{
+  const u=COS_SYNC.shareUrl(pid);
+  const done=()=>{btn.textContent=t.shared;setTimeout(()=>{btn.textContent=old;btn.disabled=false},1800)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done).catch(()=>{prompt(t.share+"\n"+u);done()})}
+  else{prompt(t.share+"\n"+u);done()}
+ }).catch(e=>{btn.textContent=t.sharefail;btn.disabled=false;setTimeout(()=>{btn.textContent=old},2000)});
+}
 function draw(){
  const all=COS_LIB.all();const items=cur==="all"?all:all.filter(x=>x.type===cur);
  $("count").textContent=all.length?all.length+" "+t.n:"";
@@ -69,7 +90,9 @@ function draw(){
   const hm=document.createElement("div");hm.className="meta";hm.textContent=g.length+" "+(LANG==="ar"?"أصل":"assets");
   const gb=document.createElement("button");gb.className="sm";gb.textContent=LANG==="ar"?"تصدير الحزمة":"Export pack";
   gb.onclick=()=>{const nm="pack-"+(k==="__none"?"assets":k).replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,40)+".zip";gb.disabled=true;const old=gb.textContent;gb.textContent=t.packing;COS_LIB.pack(g,{kind:"campaign-pack",project:k==="__none"?"":k}).then(blob=>{dl(blob,nm);gb.textContent=t.packed;setTimeout(()=>{gb.textContent=old;gb.disabled=false},1800)}).catch(e=>{gb.textContent=t.packfail;gb.disabled=false})};
-  head.append(ht,hm,gb);$("list").appendChild(head);
+  const sb=document.createElement("button");sb.className="sm ghost";sb.textContent=t.share;
+  sb.onclick=()=>shareGroup(k,g,sb);
+  head.append(ht,hm,gb,sb);$("list").appendChild(head);
   for(const it of g){
   const p=document.createElement("div");p.className="panel";
   const h=document.createElement("h3");h.textContent=it.title||t.types[it.type]||t.types.other;
@@ -101,5 +124,6 @@ $("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;const nm=$(
  const added=COS_LIB.merge(inc);nm.textContent=(added||0)+" "+(LANG==="ar"?"اتضاف من الملف":"imported");draw();
 }catch(e){alert(e&&e.message==="needs-inflate"?t.oldzip:(LANG==="ar"?"الملف مش سليم":"bad file"))}finally{$("file").value=""}};
 $("clr").onclick=()=>{if(confirm(t.confirm)){COS_LIB.clear();draw()}};
-draw();
+drawAcct();draw();
+if(COS_SYNC.session()){COS_SYNC.sync().then(()=>{drawAcct();draw()}).catch(()=>{})}
 </script></body></html>

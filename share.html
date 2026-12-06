@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS - Pack</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:680px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+h1{font-size:20px;margin:0}h3{font-size:15px;margin:0}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+.post{white-space:pre-wrap;background:#faf7f1;border-radius:10px;padding:10px;font-size:14px;line-height:1.6}
+img.thumb,video.thumb{width:100%;border-radius:10px;display:block}
+.badge{background:#eee7da;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;color:#5b5240}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+a.dl{display:inline-block;background:#1e2230;color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;text-decoration:none;font-size:14px}
+</style></head><body>
+<main>
+<div class="panel">
+ <h1 id="h1">حزمة منتج</h1>
+ <div class="note" id="sub">صفحة للعرض فقط، من AI Creator OS.</div>
+ <div class="meta" id="meta"></div>
+</div>
+<div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+<div class="panel" id="cta" hidden><div class="note" id="ctab">عايز تعمل حزمة زي دي لمنتجك؟</div><a class="dl" id="go" href="index.html">افتح AI Creator OS</a></div>
+</main>
+<script src="compat.js"></script>
+<script src="sync.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const LANG=q.get("lang")==="en"?"en":"ar";
+const T={ar:{h1:"حزمة منتج",sub:"صفحة للعرض فقط، من AI Creator OS.",none:"الحزمة مش موجودة أو اتشالت.",types:{captions:"كابشنز",thumb:"ثمبنيل",scene:"صورة منتج",ad:"إعلان",story:"ستوري بورد",social:"سوشيال",other:"ملف"},dl:"تحميل",ctab:"عايز تعمل حزمة زي دي لمنتجك؟",go:"افتح AI Creator OS",items:"أصل",date:"اتعملت"},
+en:{h1:"Product pack",sub:"Read-only page, made with AI Creator OS.",none:"This pack is missing or was removed.",types:{captions:"Captions",thumb:"Thumbnail",scene:"Product still",ad:"Ad",story:"Storyboard",social:"Social",other:"File"},dl:"Download",ctab:"Want a pack like this for your product?",go:"Open AI Creator OS",items:"assets",date:"Made"}};
+const t=T[LANG];document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+$("h1").textContent=t.h1;$("sub").textContent=t.sub;$("ctab").textContent=t.ctab;$("go").textContent=t.go;
+function textOf(it){if(it.text)return it.text;if(it.data){if(Array.isArray(it.data))return it.data.map(x=>x[0]+":\n"+x[1]).join("\n\n");return Object.values(it.data).join("\n\n")}return ""}
+const id=q.get("id");
+if(!id){$("sub").textContent=t.none}
+else fetch(COS_SYNC.URL+"/rest/v1/cos_packs?id=eq."+encodeURIComponent(id)+"&select=project,created,payload",{headers:{apikey:COS_SYNC.KEY}})
+ .then(r=>r.ok?r.json():[])
+ .then(rows=>{
+  if(!rows||!rows.length){$("sub").textContent=t.none;return}
+  const p=rows[0],items=(p.payload&&p.payload.items)||[];
+  $("h1").textContent=p.project||t.h1;
+  const d=new Date(p.created||Date.now());
+  $("meta").innerHTML="";
+  const b=document.createElement("span");b.className="badge";b.textContent=items.length+" "+t.items;
+  const d2=document.createElement("span");d2.textContent=t.date+" "+d.toLocaleDateString(LANG==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric"});
+  $("meta").append(b,d2);
+  $("cta").hidden=false;
+  for(const it of items){
+   const box=document.createElement("div");box.className="panel";
+   const h=document.createElement("h3");h.textContent=it.title||t.types[it.type]||t.types.other;
+   const m=document.createElement("div");m.className="meta";
+   const bd=document.createElement("span");bd.className="badge";bd.textContent=t.types[it.type]||t.types.other;
+   m.append(bd);box.append(h,m);
+   if(it.img){const im=document.createElement("img");im.className="thumb";im.src=it.img;im.alt="";box.appendChild(im)}
+   if(it.video){const v=document.createElement("video");v.className="thumb";v.controls=true;v.playsInline=true;v.preload="metadata";v.src=it.video;box.appendChild(v);
+     const a=document.createElement("a");a.className="dl";a.href=it.video;a.download="";a.textContent=t.dl;a.target="_blank";box.appendChild(a)}
+   const txt=textOf(it);
+   if(txt){const p2=document.createElement("div");p2.className="post";p2.textContent=txt;box.appendChild(p2);
+     const cp=document.createElement("button");cp.textContent="نسخ · Copy";cp.onclick=async()=>{try{await navigator.clipboard.writeText(txt);cp.textContent="✓"}catch(e){}};box.appendChild(cp)}
+   $("list").appendChild(box);
+  }
+ }).catch(()=>{$("sub").textContent=t.none});
+</script></body></html>
