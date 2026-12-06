@@ -37,10 +37,12 @@ function apply(r){const l=lg(),t=T[l];document.documentElement.lang=l;document.d
 $("lang").onchange=()=>apply(true);apply(true);
 const tag=(s)=>"#"+s.replace(/[^\p{L}\p{N}]+/gu,"");
 function posts(){const l=lg(),t=T[l],n=$("name").value.trim(),f=$("feat").value.split("\n").map(s=>s.trim()).filter(Boolean),p=$("price").value.trim()+" "+t.cur,c=$("cta").value.trim();
- const words=n.split(/\s+/).filter(w=>w.length>2);const base=l==="ar"?["سراير_اطفال","مصر","بيبي","اطفال","تسوق_اونلاين"]:["babycrib","nursery","babyessentials","madeinegypt","shoponline"];
- const tags=[...new Set([...words.map(tag),...base.map(x=>"#"+x)])];
- const fb=(l==="ar"?"✨ ":"✨ ")+n+"\n\n"+f.map(x=>"✔ "+x).join("\n")+"\n\n💰 "+p+"\n"+c+" 📩\n\n"+tags.slice(0,4).join(" ");
- const ig=n+" 🤍\n"+f.slice(0,3).map(x=>"• "+x).join("\n")+"\n"+p+"\n"+c+"\n.\n.\n"+tags.join(" ");
+ const stop=new Set(["من","في","على","عن","مع","الى","إلى","او","أو","ثم","كل","هو","هي","ده","دي","ال","the","and","for","with","that","this","from","your","our","all","new"]);
+ const words=n.split(/\s+/).map(w=>w.replace(/[^\p{L}\p{N}]+/gu,"")).filter(w=>w.length>2&&!stop.has(w.toLowerCase()));const base=l==="ar"?["مصر","تسوق_اونلاين","صنع_في_مصر"]:["egypt","shoponline","madeinegypt"];
+ const baseTags=base.map(x=>"#"+x);const bigram=words.length>1?"#"+words.slice(0,2).join("_"):"";
+ const tags=[...new Set([bigram,...words.map(tag),...baseTags].filter(Boolean))];
+ const fb=(l==="ar"?"✨ ":"✨ ")+n+"\n\n"+f.map(x=>"✔ "+x).join("\n")+"\n\n💰 "+p+"\n"+c+" 📩\n\n"+[...new Set([...tags.slice(0,3),baseTags[0]])].join(" ");
+ const ig=n+" ❤\n"+f.slice(0,3).map(x=>"• "+x).join("\n")+"\n"+p+"\n"+c+"\n.\n.\n"+tags.join(" ");
  const tk=(l==="ar"?"استنى! ":"Wait! ")+n+" 👀 "+f.slice(0,2).join(" + ")+" | "+p+" | "+c+" "+tags.slice(0,5).join(" ");
  return [["Facebook",fb],["Instagram",ig],["TikTok",tk]]}
 function render(items){const t=T[lg()];$("out").innerHTML="";for(const [n,s] of items){const p=document.createElement("div");p.className="panel";const h=document.createElement("h3");h.textContent=n;const d=document.createElement("div");d.className="post";d.textContent=s;const b=document.createElement("button");b.textContent=t.copy;b.onclick=async()=>{try{await navigator.clipboard.writeText(s)}catch(e){const r=document.createRange();r.selectNodeContents(d);const z=getSelection();z.removeAllRanges();z.addRange(r);document.execCommand("copy")}b.textContent=t.copied};p.append(h,d,b);$("out").appendChild(p)}
