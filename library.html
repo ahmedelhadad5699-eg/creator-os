@@ -125,5 +125,6 @@ $("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;const nm=$(
 }catch(e){alert(e&&e.message==="needs-inflate"?t.oldzip:(LANG==="ar"?"الملف مش سليم":"bad file"))}finally{$("file").value=""}};
 $("clr").onclick=()=>{if(confirm(t.confirm)){COS_LIB.clear();draw()}};
 drawAcct();draw();
+window.COS_AFTER_SYNC=()=>{try{drawAcct();draw()}catch(e){}};
 if(COS_SYNC.session()){COS_SYNC.sync().then(()=>{drawAcct();draw()}).catch(()=>{})}
 </script></body></html>

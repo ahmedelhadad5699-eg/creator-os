@@ -128,6 +128,7 @@ window.COS_SYNC=(function(){
       if(del.length){local=local.filter(function(x){return del.indexOf(x.id)<0});
         del.forEach(function(id){COS_LIB.del(id)})}
       COS_LIB.replace(local);
+      try{if(window.COS_AFTER_SYNC)window.COS_AFTER_SYNC()}catch(e){}
       /* pull missing files for this device */
       var need=local.filter(function(x){return x.file&&x.file_path});
       return need.reduce(function(p,x){
@@ -148,6 +149,7 @@ window.COS_SYNC=(function(){
       });
     }).then(function(){
       try{localStorage.setItem("cos_last_sync",String(Date.now()))}catch(e){}
+      try{if(window.COS_AFTER_SYNC)window.COS_AFTER_SYNC()}catch(e){}
       return {ok:true,pulled:pulled,pushed:pushed};
     });
   }
