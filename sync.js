@@ -6,13 +6,14 @@ window.COS_SYNC=(function(){
   var URLB="https://chnmliptuefemqfkdvsc.supabase.co";
   var KEY="sb_publishable_juy_iBM34g0d5w2aV8A2Jg_lar_6zVF";
   var SKEY="cos_session";
+  function applyNS(){try{var x=session();if(window.COS_LIB&&COS_LIB.setNS)COS_LIB.setNS(x&&x.user_id?x.user_id:"")}catch(e){}}
   function session(){try{return JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){return null}}
   function setSession(s){try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch(e){}}
   function saveSession(j){
     var s={access_token:j.access_token,refresh_token:j.refresh_token,
       expires_at:(j.expires_at||0)*1000||(Date.now()+(j.expires_in||3600)*1000),
       email:(j.user&&j.user.email)||"",user_id:(j.user&&j.user.id)||""};
-    setSession(s);return s;
+    setSession(s);applyNS();return s;
   }
   function api(path,opt){
     opt=opt||{};var s=session();
@@ -58,7 +59,7 @@ window.COS_SYNC=(function(){
         return saveSession(j);
       });
     })}
-  function signOut(){var s=session();setSession(null);
+  function signOut(){var s=session();setSession(null);applyNS();
     if(s&&s.access_token)return api("/auth/v1/logout",{method:"POST"}).catch(function(){});
     return Promise.resolve()}
 
@@ -205,7 +206,8 @@ window.COS_SYNC=(function(){
     };
     COS_LIB.__hooked=true;
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hookLib);else hookLib();
+  function boot(){applyNS();hookLib()}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
   return {session:session,signUp:signUp,signIn:signIn,signOut:signOut,sync:sync,
     lastSync:lastSync,sharePack:sharePack,shareUrl:shareUrl,api:api,URL:URLB,KEY:KEY};
 })();

@@ -4,7 +4,7 @@
    - zip packs so a whole project (text + images + video) leaves as ONE file that opens anywhere
 */
 window.COS_LIB=(function(){
-  const K="cos_lib", DB="cos_lib_db", ST="files", MAX=200;
+  var K="cos_lib", DB="cos_lib_db", ST="files", MAX=200;
   let dbp=null;
   function db(){
     if(dbp)return dbp;
@@ -98,6 +98,8 @@ window.COS_LIB=(function(){
   }
 
   return {
+    setNS:function(ns){K="cos_lib"+(ns?":"+ns:"");return K},
+    ns:function(){return K},
     all:all,
     /* item: {type,proj,title,...}. item.blob (a Blob) is stored in IndexedDB and the index keeps a pointer.
        Returns the saved item for normal saves, or a Promise<item|null> when a blob is involved. */
