@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Creator OS</title>
+<style>
+:root{--ink:#1e2230;--muted:#666c7e;--accent:#e4572e;--bg:#f8f4ed}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:680px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.hero{background:#fff;border-radius:16px;padding:22px 18px;box-shadow:0 2px 10px #0001}
+h1{margin:0 0 8px;font-size:25px;line-height:1.35}
+.lede{margin:0;color:#3d4353;font-size:15px;line-height:1.75}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+a.btn{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:12px 20px;font-weight:700;text-decoration:none;font-size:15px}
+a.btn.g{background:#fff;color:var(--ink);border:1px solid #d9d1c2}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001;display:flex;flex-direction:column;gap:10px}
+h2{font-size:17px;margin:0}
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+ol.steps li{font-size:14px;line-height:1.7}
+ol.steps b{display:block;font-size:15px}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{background:#faf7f1;border-radius:10px;padding:10px;font-size:13px;line-height:1.5}
+.tool b{display:block;font-size:13px}
+.switch{font-size:13px;color:var(--muted);text-align:end}
+.switch a{color:var(--accent);font-weight:700;text-decoration:none}
+</style></head><body>
+<script src="nav.js"></script>
+<script src="compat.js"></script>
+<main>
+<div class="switch"><a id="langsw" href="?lang=en">English</a></div>
+<div class="hero">
+ <h1 id="t1"></h1>
+ <p class="lede" id="t2"></p>
+ <div class="bar"><a class="btn" id="c1" href="index.html"></a><a class="btn g" id="c2" href="demo.html"></a></div>
+</div>
+<div class="card">
+ <h2 id="s0"></h2>
+ <ol class="steps">
+  <li><b id="s1t"></b><span id="s1b"></span></li>
+  <li><b id="s2t"></b><span id="s2b"></span></li>
+  <li><b id="s3t"></b><span id="s3b"></span></li>
+ </ol>
+</div>
+<div class="card">
+ <h2 id="w0"></h2>
+ <div class="tools">
+  <div class="tool"><b id="w1t"></b><span id="w1b"></span></div>
+  <div class="tool"><b id="w2t"></b><span id="w2b"></span></div>
+  <div class="tool"><b id="w3t"></b><span id="w3b"></span></div>
+  <div class="tool"><b id="w4t"></b><span id="w4b"></span></div>
+  <div class="tool"><b id="w5t"></b><span id="w5b"></span></div>
+ </div>
+ <div class="note" id="w6"></div>
+</div>
+<div class="card">
+ <h2 id="a0"></h2>
+ <div class="note" id="a1"></div>
+ <div class="bar"><a class="btn" id="c3" href="account.html"></a></div>
+</div>
+</main>
+<script>
+"use strict";
+const q=new URLSearchParams(location.search);
+const LANG=q.get("lang")==="en"?"en":"ar";
+const T={
+ar:{t1:"صورة منتج واحدة تتحول لإعلانات وكابشن وفيديو، من غير ما تتعلم تصميم",
+ t2:"تكتب اسم المنتج ومميزاته، والأدوات تطلع لك صور إعلانات، كابشن جاهز للنشر، ستوري بورد، ومقطع فيديو للسوشيال. كل حاجة بتشتغل في المتصفح، وشغلك بيتحفظ في المكتبة، وتقدر تبعت للمشتري رابط واحد فيه كل حاجة.",
+ c1:"افتح التطبيق",c2:"شوف حزمة جاهزة",
+ s0:"بيشتغل في ثلاث خطوات",s1t:"١. اكتب المنتج",s1b:"اسم المنتج، سعره، ومميزاته. الصورة تختارها مرة واحدة في كل أداة.",s2t:"٢. اختار الأداة",s2b:"كابشن، صور منتج، ستوري بورد، صور مصغرة، أو مقطع فيديو من صورتين.",s3t:"٣. احفظ وابعت",s3b:"كل نتيجة تتحفظ في المكتبة، وتصدّر حزمة المنتج كملف واحد أو رابط يفتح عند المشتري من غير تسجيل.",
+ w0:"بتطلع إيه",w1t:"كابشنز",w1b:"بوست جاهز لفيسبوك وإنستجرام وتيك توك",w2t:"صور منتج",w2b:"أربع أشكال وأربع ستايلات",w3t:"ستوري بورد",w3b:"ستة مشاهد مع سكريبت",w4t:"صور مصغرة",w4b:"يوتيوب وفيسبوك وتيك توك",w5t:"فيديو",w5b:"مقطع ٩ ثواني من صورتين",
+ w6:"الصور والفيديو بيتعملوا على جهازك. مش بنرفع حاجة إلا لو سجلت حساب عشان تفتح شغلك على جهاز تاني.",
+ a0:"الحساب اختياري",a1:"تقدر تستخدم كل الأدوات من غير حساب، وشغلك يفضل على الجهاز. لما تسجل، شغلك يتحفظ في حسابك ويفتح على أي جهاز، وتقدر تعمل رابط مشاركة للمشتري.",c3:"الحساب والمزامنة"},
+en:{t1:"One product photo becomes ads, captions and a video, without learning design",
+ t2:"Type the product name and what makes it good; the tools give you ad images, ready-to-post captions, a storyboard and a social clip. Everything runs in the browser, your work is saved in a library, and you can send a client one link with all of it.",
+ c1:"Open the app",c2:"See an example pack",
+ s0:"Three steps",s1t:"1. Describe the product",s1b:"Name, price, features. You pick the photo once in each tool.",s2t:"2. Pick a tool",s2b:"Captions, product images, storyboard, thumbnails, or a clip from two photos.",s3t:"3. Save and send",s3b:"Every result is saved in the library; export the pack as one file, or a link the client opens without signing up.",
+ w0:"What you get",w1t:"Captions",w1b:"Ready posts for Facebook, Instagram and TikTok",w2t:"Product images",w2b:"Four formats, four styles",w3t:"Storyboard",w3b:"Six shots with a script",w4t:"Thumbnails",w4b:"YouTube, Facebook, TikTok",w5t:"Video",w5b:"A 9 second clip from two photos",
+ w6:"Images and video are made on your device. Nothing is uploaded unless you sign in, so your work opens on another device.",
+ a0:"An account is optional",a1:"Use every tool without an account and your work stays on the device. Sign in and it is saved to your account, opens on any device, and you can make a share link for a client.",c3:"Account and sync"}};
+const t=T[LANG];
+document.documentElement.lang=LANG;document.documentElement.dir=LANG==="ar"?"rtl":"ltr";
+for(const k in t){const el=document.getElementById(k);if(el)el.textContent=t[k]}
+document.getElementById("langsw").textContent=LANG==="ar"?"English":"العربية";
+document.getElementById("langsw").href=LANG==="ar"?"?lang=en":"?lang=ar";
+document.getElementById("c1").href="index.html?lang="+LANG;
+document.getElementById("c2").href="demo.html?lang="+LANG;
+document.getElementById("c3").href="account.html?lang="+LANG;
+</script></body></html>
